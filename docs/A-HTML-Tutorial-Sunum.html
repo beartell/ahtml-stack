@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>A-HTML (RFC-0001 v0.3) — Geliştirici Tutorial Sunumu</title>
+  <title>A-HTML (RFC-0001 v0.4) — Geliştirici Tutorial Sunumu</title>
   <style>
     @page {
       size: 1280px 720px;
@@ -370,7 +370,7 @@
     <!-- SLAYT 1: KAPAK -->
     <section class="slide active">
       <div class="slide-header">
-        <span class="kicker">RFC-0001 v0.3 · Geliştirici Sunumu &amp; Tutorial</span>
+        <span class="kicker">RFC-0001 v0.4 · Geliştirici Sunumu &amp; Tutorial</span>
         <span class="slide-num">01 / 13</span>
       </div>
       <div class="cover-body">
@@ -698,7 +698,7 @@ params = { teklif_id = <span class="str">"string"</span>, karar = <span class="s
             <h3>4 Altın Doğrulama &amp; Denetim İzi</h3>
             <ul>
               <li><strong><code>GET /health</code>:</strong> Yüklü prosedürler, aktif oturumlar ve audit sayısı.</li>
-              <li><strong><code>npm test</code>:</strong> 45/45 birim &amp; entegrasyon testi (DLP, HMAC HITL, 1-Hop Onarım, partial-commit, MCP, SQLite, SSO, hot-reload).</li>
+              <li><strong><code>npm test</code>:</strong> 51/51 birim &amp; entegrasyon testi (OIDC RS256, kalıcı SQLite idempotency, DLP, HMAC HITL, 1-Hop Onarım, partial-commit, MCP, hot-reload).</li>
               <li><strong><code>GET /audit</code> (<code>logs/audit.jsonl</code>):</strong> Her <code>tx_id</code>, <code>approved_by</code>, <code>model_profile</code> ve araç kararı SIEM webhook'a aktarılır.</li>
               <li><strong>Uyumluluk:</strong> KVKK · HIPAA · EU AI Act Madde 14 · IEC 62443.</li>
             </ul>
@@ -779,8 +779,8 @@ params = { teklif_id = <span class="str">"string"</span>, karar = <span class="s
             <div class="stat-lbl">IncrementalSlotParser<br>Sözleşme Akış Hızı</div>
           </div>
           <div class="stat">
-            <div class="stat-val purple">45 / 45</div>
-            <div class="stat-lbl">Birim Testi (574 ms)<br>SQLite WAL · 13 .cproc</div>
+            <div class="stat-val purple">51 / 51</div>
+            <div class="stat-lbl">Birim Testi (~565 ms)<br>SQLite WAL · 13 .cproc</div>
           </div>
         </div>
         <div class="box accent">
@@ -797,20 +797,20 @@ params = { teklif_id = <span class="str">"string"</span>, karar = <span class="s
       </div>
     </section>
 
-    <!-- SLAYT 12: RFC-0001 v0.3 KURUMSAL GÜVENLİK KALKANI -->
+    <!-- SLAYT 12: RFC-0001 v0.4 KURUMSAL GÜVENLİK KALKANI -->
     <section class="slide">
       <div class="slide-header">
-        <span class="kicker warn">RFC-0001 v0.3 · Kurumsal Güvenlik Kalkanı</span>
+        <span class="kicker warn">RFC-0001 v0.4 · Kurumsal Güvenlik &amp; Air-Gap Pilot Kalkanı</span>
         <span class="slide-num">12 / 13</span>
       </div>
       <div class="body">
         <h2 style="margin-bottom:14px;">Üretim &amp; Kritik Altyapı İçin 4 Deterministik Sertleştirme Katmanı</h2>
         <div class="grid-2" style="gap:16px;">
           <div class="box warn">
-            <h3>1. <code>partial-commit</code> &amp; <code>X-Idempotency-Key</code></h3>
+            <h3>1. Kalıcı SQLite <code>idempotency_keys</code> &amp; <code>partial-commit</code></h3>
             <ul>
-              <li>Her <code>effect="write"</code> HTTP ve MCP (<code>_meta.idempotencyKey</code>) çağrısı <code>tx_id:call_id</code> ile tekilleştirilir (1000 anahtar tamponu).</li>
-              <li>Yazma aracı dış sistemi güncelledikten sonra LLM/özet çökerse sahte <code>rollback</code> yerine <code>partial-commit</code> yayınlanır ve tablo SSR ile yenilenir.</li>
+              <li>HTTP <code>X-Idempotency-Key</code> ve MCP <code>_meta.idempotencyKey</code> kalıcı <code>node:sqlite</code> WAL tablosunda saklanır (24 saat TTL, restart sonrası çift kayıt yok).</li>
+              <li>Yazma sonrası arızada sahte <code>rollback</code> yerine <code>partial-commit</code> yayınlanır ve tablo SSR ile yenilenir.</li>
             </ul>
           </div>
           <div class="box purple">
@@ -821,24 +821,24 @@ params = { teklif_id = <span class="str">"string"</span>, karar = <span class="s
             </ul>
           </div>
           <div class="box accent">
-            <h3>3. Kriptografik HITL İmzası (HMAC-SHA256)</h3>
+            <h3>3. Kriptografik HITL (HMAC-SHA256) + OIDC <code>RS256</code></h3>
             <ul>
-              <li><code>approval-required</code> olayı <code>approval_token</code> + <code>args_sha256</code> + <code>expires_at</code> taşır; <code>ahtml.js</code> token'ı DOM'a yazmaz, yalnız bellekte tutar.</li>
-              <li>Karar uç noktasında <code>Origin</code> same-origin + sabit zamanlı <code>timingSafeEqual</code> + SSO aktör doğrulaması (uyuşmazlıkta <code>403</code>).</li>
+              <li><code>approval_token</code> + <code>args_sha256</code> + <code>Origin</code> same-origin + sabit zamanlı <code>timingSafeEqual</code> (token yalnızca bellek içinde).</li>
+              <li><code>src/oidc-auth.mjs</code>: 0 bağımlılıkla Air-Gap JWKS <code>RS256</code> doğrulaması (<code>AUTH_MODE=oidc</code>, <code>401</code>).</li>
             </ul>
           </div>
           <div class="box ok">
-            <h3>4. Araç Ön-Doğrulama + 1-Hop Otomatik Onarım</h3>
+            <h3>4. 1-Hop Araç Onarımı &amp; Air-Gap Kiti (<code>deploy/</code>)</h3>
             <ul>
-              <li><code>src/tool-validator.mjs</code> argümanları <code>&lt;dialog&gt;</code> açılmadan önce JSON Schema ile doğrular (<code>required</code>, <code>type</code>, <code>enum</code>, sınırlar).</li>
-              <li>Hatalı argümanda araç çalışmaz; <code>validation_errors</code> LLM'e geri beslenir. Tüm katmanlar <strong>45/45 birim testi (574 ms)</strong> ile doğrulanır.</li>
+              <li><code>src/tool-validator.mjs</code> argümanları <code>&lt;dialog&gt;</code> açılmadan JSON Schema ile doğrular; hatalı argümanda otomatik onarım ister.</li>
+              <li>Hardened <code>systemd</code> + çevrimdışı <code>Dockerfile</code> + <strong>101 KB</strong> Air-Gap bundle · <strong>51/51 test (~565 ms)</strong>.</li>
             </ul>
           </div>
         </div>
       </div>
       <div class="slide-footer">
         <span>Tam 16 Sayfalık Spesifikasyon: GET /spec · GET /RFC-0001.txt</span>
-        <span>0 Harici Bağımlılık · node:crypto · node:sqlite WAL</span>
+        <span>github.com/beartell/ahtml-stack · MIT License</span>
       </div>
     </section>
 
@@ -849,7 +849,7 @@ params = { teklif_id = <span class="str">"string"</span>, karar = <span class="s
         <span class="slide-num">13 / 13</span>
       </div>
       <div class="body">
-        <h2 style="margin-bottom:12px;">A-HTML v0.3 vs. En Yalın React 19 + Vite 6 + Express 5</h2>
+        <h2 style="margin-bottom:12px;">A-HTML v0.4 vs. En Yalın React 19 + Vite 6 + Express 5</h2>
         <div class="grid-4" style="margin-bottom:14px;">
           <div class="stat">
             <div class="stat-val ok">18.3x</div>
@@ -872,7 +872,7 @@ params = { teklif_id = <span class="str">"string"</span>, karar = <span class="s
           <thead>
             <tr>
               <th>Metrik (Aynı 5 Özellik · 100 Tur · Ortak 0 ms Mock LLM)</th>
-              <th>A-HTML (RFC-0001 v0.3)</th>
+              <th>A-HTML (RFC-0001 v0.4)</th>
               <th>React 19 + Vite 6 + Express 5</th>
               <th>Fark</th>
             </tr>
@@ -907,7 +907,7 @@ params = { teklif_id = <span class="str">"string"</span>, karar = <span class="s
       </div>
       <div class="slide-footer">
         <span>Tekrar Çalıştır: node benchmarks/compare.mjs · Rapor: docs/BENCHMARK-VS-REACT.md</span>
-        <span>Beartell A-HTML WG · https://www.beartell.com</span>
+        <span>github.com/beartell/ahtml-stack · Beartell (https://www.beartell.com)</span>
       </div>
     </section>
 
