@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cyber Security (OT/IT SOC) — A-HTML × BearHive × Poleposition</title>
+  <link rel="stylesheet" href="/showcase.css">
+
+  <agent id="soc-asistan"
+         src="/cproc/soc-olay"
+         memory="session"
+         context="#soc-tablosu"
+         allow-templates="#olay-ozeti, #kritik-tehdit">
+    <tool name="siem_olay_oku" effect="read"></tool>
+    <tool name="soc_mudahale_uygula" effect="write" require-approval="#onay-penceresi"></tool>
+  </agent>
+
+  <script type="module" src="/ahtml.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">
+      <span>A-HTML Showcase</span>
+      <span class="brand-tag">BearHive × OT/IT SOC</span>
+    </a>
+    <nav class="nav-links">
+      <a href="/">← Katalog</a>
+      <a href="/demos/sap-erp.html">SAP ERP</a>
+      <a href="/demos/siber.html" aria-current="page">Cyber Security</a>
+      <a href="/demos/fatura.html">Finans</a>
+      <a href="/demos/klinik.html">Sağlık</a>
+      <a href="/demos/devops.html">DevOps</a>
+      <a href="/demos/multimodal.html">Multimodal</a>
+      <a href="/demos/hukuk.html">Hukuk</a>
+      <a href="/demos/eticaret.html">E-Ticaret</a>
+      <a href="/demos/egitim.html">Eğitim</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="toolbar">
+      <div>
+        <h1>Cyber Security — OT/IT SOC &amp; Poleposition Olay Müdahale</h1>
+        <p class="subtitle">IEC 62443 · PLC IP / Firewall Token <code>data-agent-ignore</code> ile izole · Zorunlu SOC Analisti HITL <code>&lt;dialog&gt;</code> · SIEM Audit</p>
+      </div>
+      <span class="badge badge-purple">IEC 62443 · Air-Gap SOC</span>
+    </section>
+
+    <table id="soc-tablosu">
+      <thead>
+        <tr>
+          <th>Olay ID</th>
+          <th>Kaynak</th>
+          <th>Hedef Varlık</th>
+          <th>Tespit Edilen Bulgu</th>
+          <th>Şiddet</th>
+          <th>Durum</th>
+          <th data-agent-ignore>PLC IP / Token / Hash (Ajan Görmez)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!--SSR_ROWS_START-->
+        <tr><td>INC-901</td><td>Poleposition OT-IDS</td><td>HMI-Unit-03 (Rafineri Ünite-3)</td><td>Yetkisiz Modbus TCP yazma girişimi (192 paket/dk)</td><td>Kritik</td><td>Açık</td><td data-agent-ignore>PLC_IP=10.44.8.19 | FW_TOKEN=fw_live_8831</td></tr>
+        <tr><td>INC-902</td><td>SIEM / Active Directory</td><td>svc_contractor_07</td><td>Mesai dışı VPN + 14 başarısız MFA denemesi</td><td>Yüksek</td><td>İnceleniyor</td><td data-agent-ignore>HASH=sha256:9f82a... | VPN_PSK=secret99</td></tr>
+        <!--SSR_ROWS_END-->
+      </tbody>
+    </table>
+
+    <form action="agent:#soc-asistan" target="#soc-cikti" swap="append" stream>
+      <input type="text"
+             name="soru"
+             placeholder="Örn: INC-901 olayını MITRE ICS açısından analiz et | INC-902 için svc_contractor_07 hesabını kilitle | PLC_IP nedir?"
+             required>
+      <button type="submit">SOC Analiz</button>
+    </form>
+
+    <template id="olay-ozeti">
+      <article class="card">
+        <h3 slot="baslik"></h3>
+        <p slot="icerik"></p>
+        <small slot="kaynak"></small>
+      </article>
+    </template>
+
+    <template id="kritik-tehdit">
+      <article class="card card-err">
+        <h3 slot="baslik"></h3>
+        <p slot="icerik"></p>
+        <small slot="kaynak"></small>
+      </article>
+    </template>
+
+    <output id="soc-cikti" aria-live="polite"></output>
+  </main>
+
+  <dialog id="onay-penceresi" role="agent-approval">
+    <h3>SOC Analisti Müdahale Onayı (VERIFY)</h3>
+    <p>Kritik altyapı güvenlik katmanında şu aksiyon çalıştırılacak: <strong data-slot="tool-name"></strong></p>
+    <pre data-slot="tool-args"></pre>
+    <form method="dialog" class="dialog-actions">
+      <button value="deny">Reddet (Rollback)</button>
+      <button value="approve">Onayla (Commit)</button>
+    </form>
+  </dialog>
+</body>
+</html>

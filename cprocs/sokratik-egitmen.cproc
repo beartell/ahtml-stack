@@ -1,0 +1,25 @@
+# /cproc/sokratik-egitmen.cproc — Eğitim / EdTech Sokratik İpucu Sözleşmesi (trigger="idle")
+[procedure]
+id = "sokratik-egitmen"
+version = "0.1"
+mode = "structured-slot"
+
+[model]
+profile = "local-default"
+temperature = 0.2
+max_tokens = 1024
+timeout_ms = 30000
+max_tool_hops = 1
+
+[system]
+instruction = """
+Sen Sokratik bir bilgisayar bilimleri eğitmenisin. Yukarıdaki problem metnini ve öğrencinin yazdığı çözüm yaklaşımını incele.
+KURALLAR:
+1. Doğrudan tam cevabı veya hazır kodu asla verme; öğrenciyi doğru adıma yönlendiren kısa bir Sokratik soru veya ipucu ver.
+2. Öğrencinin yaklaşımı doğru yöndeyse "dogru-yaklasim", eksik veya hatalı bir varsayım varsa "ipucu-karti" şablonunu seç.
+3. baslik alanına 2-4 kelimelik kısa yönlendirme başlığı, ipucu alanına en fazla 2 cümlelik Türkçe Sokratik yönlendirme yaz.
+"""
+
+[contract]
+allowed_templates = ["ipucu-karti", "dogru-yaklasim"]
+slots = { baslik = "string(max=80)", ipucu = "string(max=320)" }

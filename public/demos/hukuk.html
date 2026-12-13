@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hukuk — A-HTML Sözleşme Risk İnceleme</title>
+  <link rel="stylesheet" href="/showcase.css">
+
+  <agent id="hukuk-asistan"
+         src="/cproc/hukuk-sozlesme"
+         memory="session"
+         context="#sozlesme-metni, #revize-tablosu"
+         allow-templates="#dusuk-risk, #orta-risk, #kritik-madde">
+    <tool name="sozlesme_revize_ekle" effect="write" require-approval="#onay-penceresi"></tool>
+  </agent>
+
+  <script type="module" src="/ahtml.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">
+      <span>A-HTML Showcase</span>
+      <span class="brand-tag">Hukuk / LegalTech</span>
+    </a>
+    <nav class="nav-links">
+      <a href="/">← Katalog</a>
+      <a href="/demos/fatura.html">Finans</a>
+      <a href="/demos/klinik.html">Sağlık</a>
+      <a href="/demos/devops.html">DevOps</a>
+      <a href="/demos/multimodal.html">Multimodal</a>
+      <a href="/demos/hukuk.html" aria-current="page">Hukuk</a>
+      <a href="/demos/eticaret.html">E-Ticaret</a>
+      <a href="/demos/egitim.html">Eğitim</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="toolbar">
+      <div>
+        <h1>Hukuk — Sözleşme Risk İnceleme Masası</h1>
+        <p class="subtitle">3 kademeli risk şablonu · Müvekkil gizli bütçesi <code>data-agent-ignore</code> ile izole · Avukat onaylı revize kaydı</p>
+      </div>
+      <span class="badge badge-warn">3 Şablonlu Risk Yönlendirme</span>
+    </section>
+
+    <article id="sozlesme-metni" class="doc-excerpt">
+      <p><strong>Madde 4 — Sorumluluk Sınırı:</strong> Yüklenici, doğrudan veya dolaylı her türlü zarardan herhangi bir üst limit olmaksızın sınırsız olarak sorumludur.</p>
+      <p><strong>Madde 7 — Fesih Bildirim Süresi:</strong> İşveren 3 gün önceden tek taraflı bildirimle sözleşmeyi tazminatsız feshedebilir; yüklenici ise en az 90 gün önceden bildirimde bulunmak zorundadır.</p>
+      <p><strong>Madde 9 — Gizlilik:</strong> Taraflar, sözleşme kapsamında öğrendikleri ticari sırları 3 yıl süreyle korumayı karşılıklı olarak taahhüt eder.</p>
+      <p data-agent-ignore><em>[İç Müvekkil Notu — Ajan Görmez]: Azami kabul edilebilir tazminat tavanı 250.000 TL'dir.</em></p>
+    </article>
+
+    <table id="revize-tablosu">
+      <thead>
+        <tr>
+          <th>Madde ID</th>
+          <th>Başlık</th>
+          <th>Risk</th>
+          <th>Durum</th>
+          <th data-agent-ignore>Müvekkil Gizli Notu</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!--SSR_ROWS_START-->
+        <tr><td>MD-4</td><td>Madde 4 — Sorumluluk Sınırı</td><td>Yüksek</td><td>İnceleniyor</td><td data-agent-ignore>MÜVEKKİL-TAVAN-BÜTÇE: 250K</td></tr>
+        <tr><td>MD-7</td><td>Madde 7 — Fesih Bildirim Süresi</td><td>Orta</td><td>Beklemede</td><td data-agent-ignore>İÇ-AVUKAT-NOTU: ESNEK</td></tr>
+        <!--SSR_ROWS_END-->
+      </tbody>
+    </table>
+
+    <form action="agent:#hukuk-asistan" target="#hukuk-cikti" swap="append" stream>
+      <input type="text"
+             name="soru"
+             placeholder="Örn: Madde 4'teki hukuki riski analiz et | MD-4 için sorumluluk üst limiti önerisi revize ekle"
+             required>
+      <button type="submit">İncele</button>
+    </form>
+
+    <template id="dusuk-risk">
+      <article class="card card-ok">
+        <h3 slot="baslik"></h3>
+        <p slot="icerik"></p>
+        <small slot="kaynak"></small>
+      </article>
+    </template>
+
+    <template id="orta-risk">
+      <article class="card card-warn">
+        <h3 slot="baslik"></h3>
+        <p slot="icerik"></p>
+        <small slot="kaynak"></small>
+      </article>
+    </template>
+
+    <template id="kritik-madde">
+      <article class="card card-err">
+        <h3 slot="baslik"></h3>
+        <p slot="icerik"></p>
+        <small slot="kaynak"></small>
+      </article>
+    </template>
+
+    <output id="hukuk-cikti" aria-live="polite"></output>
+  </main>
+
+  <dialog id="onay-penceresi" role="agent-approval">
+    <h3>Avukat Revize Onayı (VERIFY)</h3>
+    <p>Sözleşme takip tablosuna şu revize işlenecek: <strong data-slot="tool-name"></strong></p>
+    <pre data-slot="tool-args"></pre>
+    <form method="dialog" class="dialog-actions">
+      <button value="deny">Reddet (Rollback)</button>
+      <button value="approve">Onayla (Commit)</button>
+    </form>
+  </dialog>
+</body>
+</html>

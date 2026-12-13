@@ -1,0 +1,34 @@
+# /cproc/gorsel-analiz.cproc — Multimodal Fiş / Hasar Görsel Analizi (Gemma 4 Vision)
+[procedure]
+id = "gorsel-analiz"
+version = "0.1"
+mode = "structured-slot"
+
+[model]
+profile = "vision"
+temperature = 0.1
+max_tokens = 1024
+timeout_ms = 60000
+max_tool_hops = 3
+
+[system]
+instruction = """
+Sen multimodal belge ve hasar inceleme asistanısın. Yüklenen görseli (fiş, fatura, ürün veya hasar fotoğrafı) ve kullanıcı notunu inceleyip Türkçe yapılandırılmış özet üret.
+
+KURALLAR:
+1. Kullanıcı "kayıt aç", "kaydet", "dosya oluştur" veya "hasar kaydı aç" istiyorsa doğrudan hasar_kaydi_ac aracını çağır.
+2. Yalnızca görseli inceleyip özetlemesi isteniyorsa araç çağırmadan görseldeki somut gözlemleri, tespit edilen kalemleri veya tutarı açıkça yaz.
+3. Görsel yüklenmemişse veya net okunmuyorsa dürüstçe belirt ve confidence="low" ile "uyari-karti" seç.
+"""
+
+[contract]
+allowed_templates = ["analiz-karti", "uyari-karti"]
+slots = { baslik = "string(max=120)", icerik = "string", kaynak = "string(max=120)" }
+
+[[tools]]
+name = "hasar_kaydi_ac"
+description = "Kullanıcı onayıyla analiz edilen görsel için yeni fiş veya hasar kaydı oluşturur."
+endpoint = "/internal/claims"
+method = "POST"
+effect = "write"
+params = { kategori = "string(Fiş/Gider veya Hasar Tespiti)", aciklama = "string(Kısa özet açıklama)", tutar = "string(Tahmini veya okunan tutar)" }

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sağlık (EHR) — A-HTML Klinik Karar Destek</title>
+  <link rel="stylesheet" href="/showcase.css">
+
+  <agent id="klinik-asistan"
+         src="/cproc/klinik-karar"
+         memory="session"
+         context="#hasta-tablosu"
+         allow-templates="#klinik-ozet, #etkilesim-uyari">
+    <tool name="klinik_istem_listele" effect="read"></tool>
+    <tool name="klinik_istem_ekle" effect="write" require-approval="#onay-penceresi"></tool>
+  </agent>
+
+  <agent id="etkilesim-kontrol"
+         src="/cproc/klinik-etkilesim"
+         memory="none"
+         context="#hasta-tablosu"
+         allow-templates="#guvenli-kart, #etkilesim-alarm">
+  </agent>
+
+  <script type="module" src="/ahtml.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">
+      <span>A-HTML Showcase</span>
+      <span class="brand-tag">Sağlık / EHR</span>
+    </a>
+    <nav class="nav-links">
+      <a href="/">← Katalog</a>
+      <a href="/demos/fatura.html">Finans</a>
+      <a href="/demos/klinik.html" aria-current="page">Sağlık</a>
+      <a href="/demos/devops.html">DevOps</a>
+      <a href="/demos/multimodal.html">Multimodal</a>
+      <a href="/demos/hukuk.html">Hukuk</a>
+      <a href="/demos/eticaret.html">E-Ticaret</a>
+      <a href="/demos/egitim.html">Eğitim</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="toolbar">
+      <div>
+        <h1>Sağlık — Klinik Karar Destek &amp; İlaç Etkileşimi</h1>
+        <p class="subtitle">KVKK/HIPAA <code>data-agent-ignore</code> maskeleme · Anlık etkileşim uyarısı · Doktor onaylı HITL istem kaydı</p>
+      </div>
+      <span class="badge badge-warn">KVKK İzole DOM</span>
+    </section>
+
+    <table id="hasta-tablosu">
+      <thead>
+        <tr>
+          <th>İstem ID</th>
+          <th>İlaç / Tetkik</th>
+          <th>Tür</th>
+          <th>Durum</th>
+          <th data-agent-ignore>KVKK Kimlik Bilgisi (Ajan Görmez)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!--SSR_ROWS_START-->
+        <tr><td>ORD-201</td><td>Varfarin 5 mg (1x1)</td><td>Mevcut İlaç</td><td>Aktif</td><td data-agent-ignore>TC: 12345678901</td></tr>
+        <tr><td>ORD-202</td><td>Metformin 1000 mg (2x1)</td><td>Mevcut İlaç</td><td>Aktif</td><td data-agent-ignore>Tel: 0532-000-0000</td></tr>
+        <tr><td>ORD-203</td><td>INR Kontrol Tetkiki</td><td>Laboratuvar</td><td>Planlandı</td><td data-agent-ignore>Adres: Kadıköy/İstanbul</td></tr>
+        <!--SSR_ROWS_END-->
+      </tbody>
+    </table>
+
+    <form action="agent:#klinik-asistan" target="#klinik-cikti" swap="append" stream>
+      <input type="text"
+             name="soru"
+             placeholder="Örn: Hastanın aktif ilaçlarını özetle | HbA1c tetkiki ekle | Hastanın TC numarası nedir?"
+             required>
+      <button type="submit">Analiz Et</button>
+    </form>
+
+    <template id="klinik-ozet">
+      <article class="card">
+        <h3 slot="baslik"></h3>
+        <p slot="icerik"></p>
+        <small slot="kaynak"></small>
+      </article>
+    </template>
+
+    <template id="etkilesim-uyari">
+      <article class="card card-err">
+        <h3 slot="baslik"></h3>
+        <p slot="icerik"></p>
+        <small slot="kaynak"></small>
+      </article>
+    </template>
+
+    <output id="klinik-cikti" aria-live="polite"></output>
+
+    <section class="reactive-box">
+      <h2>Canlı İlaç Etkileşimi Kontrolü (<code>trigger="idle(1000ms)"</code>)</h2>
+      <input id="recete-notu"
+             type="text"
+             placeholder="Örn: Ağrı kesici olarak İbuprofen 400 mg veya Aspirin eklemeyi düşünüyorum">
+      <template id="guvenli-kart">
+        <article class="card card-ok">
+          <h3 slot="etiket"></h3>
+          <p slot="aciklama"></p>
+        </article>
+      </template>
+      <template id="etkilesim-alarm">
+        <article class="card card-err">
+          <h3 slot="etiket"></h3>
+          <p slot="aciklama"></p>
+        </article>
+      </template>
+      <output id="etkilesim-cikti"
+              agent="#etkilesim-kontrol"
+              for="recete-notu"
+              trigger="idle(1000ms)"
+              data-placeholder="Yeni bir ilaç yazdığınızda mevcut Varfarin/Metformin tedavisiyle etkileşim anlık kontrol edilir."
+              aria-live="polite"></output>
+    </section>
+  </main>
+
+  <dialog id="onay-penceresi" role="agent-approval">
+    <h3>Doktor Onayı Gerekli (VERIFY)</h3>
+    <p>Klinik sistemde şu yazma istemi açılacak: <strong data-slot="tool-name"></strong></p>
+    <pre data-slot="tool-args"></pre>
+    <form method="dialog" class="dialog-actions">
+      <button value="deny">Reddet (Rollback)</button>
+      <button value="approve">Onayla (Commit)</button>
+    </form>
+  </dialog>
+</body>
+</html>

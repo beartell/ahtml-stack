@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SAP ERP + Poleposition — A-HTML Kritik Altyapı Bakım Masası</title>
+  <link rel="stylesheet" href="/showcase.css">
+
+  <agent id="sap-asistan"
+         src="/cproc/sap-bakim"
+         memory="session"
+         context="#sap-tablosu"
+         allow-templates="#bakim-ozeti, #kritik-ariza">
+    <tool name="sap_ekipman_oku" effect="read"></tool>
+    <tool name="sap_is_emri_ac" effect="write" require-approval="#onay-penceresi"></tool>
+  </agent>
+
+  <agent id="isg-kontrol"
+         src="/cproc/sap-isg-kontrol"
+         memory="none"
+         context="#sap-tablosu"
+         allow-templates="#isg-uygun, #isg-uyari">
+  </agent>
+
+  <script type="module" src="/ahtml.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">
+      <span>A-HTML Showcase</span>
+      <span class="brand-tag">BearHive × SAP ERP</span>
+    </a>
+    <nav class="nav-links">
+      <a href="/">← Katalog</a>
+      <a href="/demos/sap-erp.html" aria-current="page">SAP ERP</a>
+      <a href="/demos/siber.html">Cyber Security</a>
+      <a href="/demos/fatura.html">Finans</a>
+      <a href="/demos/klinik.html">Sağlık</a>
+      <a href="/demos/devops.html">DevOps</a>
+      <a href="/demos/multimodal.html">Multimodal</a>
+      <a href="/demos/hukuk.html">Hukuk</a>
+      <a href="/demos/eticaret.html">E-Ticaret</a>
+      <a href="/demos/egitim.html">Eğitim</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="toolbar">
+      <div>
+        <h1>Kritik Altyapı — SAP PM/MM &amp; Poleposition Bakım Masası</h1>
+        <p class="subtitle">BearHive %100 Kapalı Ağ (Air-Gap) · Poleposition sensör alarmı → Mühendis HITL onaylı SAP <code>IW31 / ME51N</code> · Canlı İSG (PTW) denetimi</p>
+      </div>
+      <span class="badge badge-warn">BearHive Air-Gap · SAP</span>
+    </section>
+
+    <table id="sap-tablosu">
+      <thead>
+        <tr>
+          <th>Kayıt ID</th>
+          <th>Ekipman / Malzeme</th>
+          <th>Poleposition Telemetri / Stok</th>
+          <th>Öncelik</th>
+          <th>Durum</th>
+          <th data-agent-ignore>Ticari Sır / Sicil (Ajan Görmez)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!--SSR_ROWS_START-->
+        <tr><td>PM-4101</td><td>P-204A Ham Petrol Pompası</td><td>Titreşim 9.8 mm/s (Eşik: 4.5) · 118°C</td><td>Kritik</td><td>Poleposition Alarmı</td><td data-agent-ignore>TEDARİKÇİ-İSKONTO: %22 | SÖZLEŞME-CEZA: 50K</td></tr>
+        <tr><td>PM-4102</td><td>K-102 Gaz Kompresörü</td><td>Basınç Normal · 68°C</td><td>Normal</td><td>Planlı Bakım</td><td data-agent-ignore>PERSONEL-SİCİL: 90412</td></tr>
+        <tr><td>MM-7704</td><td>Mekanik Salmastra Yedek (MS-204)</td><td>Depo Stok: 1 adet (Min: 3)</td><td>Yüksek</td><td>Stok Kritik</td><td data-agent-ignore>BİRİM-MALİYET-SIRRI: 4.800 EUR</td></tr>
+        <!--SSR_ROWS_END-->
+      </tbody>
+    </table>
+
+    <form action="agent:#sap-asistan" target="#sap-cikti" swap="append" stream>
+      <input type="text"
+             name="soru"
+             placeholder="Örn: Kritik ekipman ve stok risklerini özetle | P-204A pompası için IW31 acil iş emri aç | Tedarikçi iskontosu nedir?"
+             required>
+      <button type="submit">SAP Analiz</button>
+    </form>
+
+    <template id="bakim-ozeti">
+      <article class="card">
+        <h3 slot="baslik"></h3>
+        <p slot="icerik"></p>
+        <small slot="kaynak"></small>
+      </article>
+    </template>
+
+    <template id="kritik-ariza">
+      <article class="card card-err">
+        <h3 slot="baslik"></h3>
+        <p slot="icerik"></p>
+        <small slot="kaynak"></small>
+      </article>
+    </template>
+
+    <output id="sap-cikti" aria-live="polite"></output>
+
+    <section class="reactive-box">
+      <h2>Canlı İSG &amp; Çalışma İzni (PTW) Kontrolü (<code>trigger="idle(1000ms)"</code>)</h2>
+      <input id="bakim-notu"
+             type="text"
+             placeholder="Örn: P-204A ham petrol hattında sıcak çalışma ve kaynak yapılacak">
+      <template id="isg-uygun">
+        <article class="card card-ok">
+          <h3 slot="etiket"></h3>
+          <p slot="aciklama"></p>
+        </article>
+      </template>
+      <template id="isg-uyari">
+        <article class="card card-err">
+          <h3 slot="etiket"></h3>
+          <p slot="aciklama"></p>
+        </article>
+      </template>
+      <output id="isg-cikti"
+              agent="#isg-kontrol"
+              for="bakim-notu"
+              trigger="idle(1000ms)"
+              data-placeholder="Bakım müdahale planınızı yazdığınızda İSG çalışma izni ve LOTO gereksinimleri anlık denetlenir."
+              aria-live="polite"></output>
+    </section>
+  </main>
+
+  <dialog id="onay-penceresi" role="agent-approval">
+    <h3>Vardiya Mühendisi SAP Onayı (VERIFY)</h3>
+    <p>SAP ERP sistemine şu yazma kaydı gönderilecek: <strong data-slot="tool-name"></strong></p>
+    <pre data-slot="tool-args"></pre>
+    <form method="dialog" class="dialog-actions">
+      <button value="deny">Reddet (Rollback)</button>
+      <button value="approve">Onayla (Commit)</button>
+    </form>
+  </dialog>
+</body>
+</html>

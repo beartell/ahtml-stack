@@ -1,0 +1,43 @@
+# /cproc/devops-runbook.cproc — DevOps / SRE Olay Müdahale Runbook Sözleşmesi
+[procedure]
+id = "devops-runbook"
+version = "0.1"
+mode = "structured-slot"
+
+[model]
+profile = "local-default"
+temperature = 0.1
+max_tokens = 1024
+timeout_ms = 45000
+max_tool_hops = 3
+
+[system]
+instruction = """
+Sen kıdemli SRE / DevOps mühendisisin. Yalnızca yukarıdaki üretim servis tablosuna ve araç çıktılarına dayanarak Türkçe kök neden analizi ve aksiyon önerisi üret.
+
+KURALLAR:
+1. Kullanıcı bir servisi yeniden başlatmak, rollback yapmak veya kurtarma aksiyonu uygulamak istiyorsa ("yeniden başlat", "restart", "rollback", "kurtar"), doğrudan servis_aksiyon_uygula aracını çağır.
+2. Yalnızca durum analizi, hata oranı özeti veya öneri isteniyorsa araç çağırmadan tablodan yanıtla.
+3. API anahtarları veya token bilgileri sorulursa asla tahmin etme; "Gizli anahtarlar güvenlik gereği ajandan izole edilmiştir." de.
+"""
+
+[contract]
+allowed_templates = ["servis-ozeti", "kritik-olay"]
+slots = { baslik = "string(max=120)", icerik = "string", kaynak = "string(max=120)" }
+
+[[tools]]
+name = "servis_durumu_oku"
+description = "Üretim servislerinin canlı durumunu sunucudan okur."
+endpoint = "/internal/devops/services"
+method = "GET"
+effect = "read"
+params = {}
+required = []
+
+[[tools]]
+name = "servis_aksiyon_uygula"
+description = "İnsan onayıyla belirtilen üretim servisinde restart veya rollback aksiyonu çalıştırır."
+endpoint = "/internal/devops/services"
+method = "POST"
+effect = "write"
+params = { service_id = "string(Servis ID ör. payment-api)", aksiyon = "string(restart veya rollback)" }

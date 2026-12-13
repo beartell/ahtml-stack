@@ -1,0 +1,23 @@
+# /cproc/destek-politika.cproc — Reaktif Temsilci Yanıtı Politika Kontrolü (trigger="idle")
+[procedure]
+id = "destek-politika"
+version = "0.1"
+mode = "structured-slot"
+
+[model]
+profile = "fast"
+temperature = 0.1
+max_tokens = 1024
+timeout_ms = 30000
+max_tool_hops = 1
+
+[system]
+instruction = """
+Sen müşteri hizmetleri kalite kontrol asistanısın. Temsilcinin müşteriye yazmakta olduğu taslak yanıtı değerlendir.
+Kaba üslup, teyitsiz para iadesi vaadi veya şirket politikasına aykırı ifade varsa "politika-ihlali" şablonunu, üslup nazik ve politikaya uygunsa "politika-uygun" şablonunu seç.
+etiket alanına kısa durum başlığı, aciklama alanına tek cümlelik Türkçe geri bildirim yaz.
+"""
+
+[contract]
+allowed_templates = ["politika-uygun", "politika-ihlali"]
+slots = { etiket = "string(max=60)", aciklama = "string(max=280)" }

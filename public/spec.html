@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A-HTML (RFC-0001 v0.3) — Beartell Cognitive Web Stack</title>
+  <style>
+    :root {
+      --bg: #f6f5f0;
+      --surface: #ffffff;
+      --surface-alt: #efeee8;
+      --ink: #1a1a18;
+      --ink-muted: #55544d;
+      --rule: #d4d1c5;
+      --rule-strong: #1a1a18;
+      --accent: #0f4c5c;
+      --accent-hover: #0a3440;
+      --ok: #1b6b3a;
+      --warn: #8a5300;
+      --serif: Georgia, "Iowan Old Style", "Times New Roman", serif;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --mono: "SFMono-Regular", ui-monospace, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.62;
+    }
+    a { color: var(--accent); text-underline-offset: 2px; }
+    a:hover { color: var(--accent-hover); }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--bg);
+      border-bottom: 1px solid var(--rule-strong);
+      font-family: var(--mono);
+      font-size: 12.5px;
+    }
+    .topbar-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 18px;
+    }
+    .brand { display: flex; align-items: baseline; gap: 10px; font-weight: 700; color: var(--ink); text-decoration: none; }
+    .brand-tag { font-weight: 400; color: var(--ink-muted); font-size: 11.5px; }
+    .nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+    .nav-links a { text-decoration: none; color: var(--ink-muted); }
+    .nav-links a:hover { color: var(--ink); text-decoration: underline; }
+    .mode-switch { display: inline-flex; border: 1px solid var(--rule-strong); background: var(--surface); }
+    .mode-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 5px 11px;
+      cursor: pointer;
+    }
+    .mode-btn + .mode-btn { border-left: 1px solid var(--rule-strong); }
+    .mode-btn[aria-pressed="true"] { background: var(--ink); color: var(--bg); font-weight: 700; }
+
+    .wrap { max-width: 980px; margin: 0 auto; padding: 34px 20px 64px; }
+    .hidden { display: none !important; }
+
+    .kicker { font-family: var(--mono); font-size: 12px; color: var(--ink-muted); letter-spacing: 0.03em; margin-bottom: 12px; }
+    h1 { font-family: var(--serif); font-size: clamp(27px, 4vw, 37px); line-height: 1.18; font-weight: 400; margin: 0 0 14px; max-width: 24ch; }
+    .lead { font-family: var(--serif); font-size: 18px; line-height: 1.52; color: #2b2a26; max-width: 66ch; margin: 0 0 22px; }
+    .thesis-box { border-left: 3px solid var(--accent); background: var(--surface); padding: 13px 16px; margin: 0 0 24px; max-width: 72ch; font-family: var(--serif); font-size: 15.5px; }
+
+    .metrics-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      border-top: 1px solid var(--rule-strong);
+      border-bottom: 1px solid var(--rule-strong);
+      background: var(--surface);
+      margin-bottom: 36px;
+    }
+    .metric-cell { padding: 13px 14px; border-right: 1px solid var(--rule); }
+    .metric-cell:last-child { border-right: 0; }
+    .metric-val { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 19px; font-weight: 700; display: block; }
+    .metric-lbl { font-family: var(--mono); font-size: 11px; color: var(--ink-muted); margin-top: 3px; display: block; }
+
+    section { margin-bottom: 44px; padding-top: 8px; }
+    h2 { font-family: var(--serif); font-size: 22px; font-weight: 400; margin: 0 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--rule); }
+    .sec-num { font-family: var(--mono); font-size: 13px; color: var(--ink-muted); margin-right: 8px; }
+    p { margin: 0 0 12px; max-width: 72ch; }
+    code { font-family: var(--mono); font-size: 0.9em; background: var(--surface-alt); padding: 1px 4px; border: 1px solid var(--rule); }
+
+    .inspector { border: 1px solid var(--rule-strong); background: var(--surface); }
+    .tab-bar { display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--rule-strong); background: var(--surface-alt); }
+    .tab-btn {
+      appearance: none;
+      border: 0;
+      border-right: 1px solid var(--rule);
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 8px 13px;
+      cursor: pointer;
+    }
+    .tab-btn[aria-selected="true"] { background: var(--surface); color: var(--ink); font-weight: 700; box-shadow: inset 0 -2px 0 var(--accent); }
+    .tab-panel { padding: 16px 18px; }
+    pre.code-block {
+      margin: 0;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--ink);
+    }
+    pre.ascii-box {
+      margin: 0;
+      padding: 16px 18px;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      line-height: 1.44;
+    }
+
+    .table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--rule); }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { text-align: left; padding: 9px 11px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+    th { font-family: var(--mono); font-size: 11.5px; background: var(--surface-alt); border-bottom: 1px solid var(--rule-strong); }
+    td.num { font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    td.win { font-family: var(--mono); font-weight: 700; color: var(--ok); white-space: nowrap; }
+    td.note { font-family: var(--mono); color: var(--warn); white-space: nowrap; }
+
+    .demo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .demo-item { background: var(--surface); border: 1px solid var(--rule); padding: 12px 14px; }
+    .demo-head { font-family: var(--mono); font-size: 12px; color: var(--accent); font-weight: 700; margin-bottom: 4px; }
+    .demo-item h3 { margin: 0 0 6px; font-family: var(--serif); font-size: 16px; font-weight: 400; }
+    .demo-item p { margin: 0; font-size: 13px; color: var(--ink-muted); }
+
+    .rfc-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border: 1px solid var(--rule-strong);
+      background: var(--surface);
+      font-family: var(--mono);
+      font-size: 12px;
+      margin-bottom: 14px;
+    }
+    .rfc-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      appearance: none;
+      border: 1px solid var(--rule-strong);
+      background: var(--surface-alt);
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 5px 10px;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--ink); color: var(--bg); }
+    .page-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 16px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+    }
+    .page-nav a {
+      text-decoration: none;
+      padding: 3px 7px;
+      border: 1px solid var(--rule);
+      background: var(--surface);
+      color: var(--ink);
+    }
+    .page-nav a:hover { border-color: var(--rule-strong); background: var(--ink); color: var(--bg); }
+
+    .rfc-sheet {
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      padding: 24px 28px;
+      margin-bottom: 18px;
+      overflow-x: auto;
+      max-width: 78ch;
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.4;
+      white-space: pre;
+    }
+    .rfc-sheet a.toc-jump { color: var(--accent); text-decoration: none; }
+    .rfc-sheet a.toc-jump:hover { text-decoration: underline; }
+    .rfc-raw-box {
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      padding: 24px 28px;
+      overflow-x: auto;
+      max-width: 78ch;
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.4;
+      white-space: pre;
+    }
+
+    footer {
+      border-top: 1px solid var(--rule-strong);
+      margin-top: 44px;
+      padding-top: 18px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top">A-HTML <span class="brand-tag">RFC-0001 v0.3 · Beartell</span></a>
+      <nav class="nav-links" aria-label="Bölümler">
+        <a href="#protocol">Protokol</a>
+        <a href="#architecture">Mimari</a>
+        <a href="#benchmark">Benchmark</a>
+        <a href="#demos">9 Demo</a>
+        <a href="/">Canlı Demos</a>
+        <a href="https://www.beartell.com" target="_blank" rel="noopener">beartell.com</a>
+      </nav>
+      <div class="mode-switch" role="group" aria-label="Görünüm Modu">
+        <button class="mode-btn" id="btnWeb" type="button" aria-pressed="true">Web Sayfası</button>
+        <button class="mode-btn" id="btnRfc" type="button" aria-pressed="false">RFC-0001.txt (16 Sayfa)</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap" id="top">
+    <!-- WEB VIEW -->
+    <div id="viewWeb">
+      <div class="kicker">BEARTELL A-HTML WORKING GROUP · REQUEST FOR COMMENTS: 0001 (v0.3) · EXPERIMENTAL · DECEMBER 2026</div>
+      <h1>Agentic HTML ve Cognitive Web Stack</h1>
+      <p class="lead">
+        1990'larda <code>&lt;form&gt;</code> etiketi sunucuyla veri alışverişini JavaScript yazmadan web'in doğal parçası yaptı.
+        A-HTML, İnsan + Yapay Zeka ortak çalışma ekranlarını sıfır bağımlılık, yapısal XSS imkansızlığı ve kriptografik insan onayı ile HTML5'in doğal parçası yapar.
+      </p>
+      <div class="thesis-box">
+        <strong>Ön Kapı A-HTML, Arka Kapı MCP:</strong> Promptlar, model profilleri (<code>fast|vision|reasoning</code>), DLP kuralları ve HTTP/MCP konektörleri sunucudaki <code>.cproc</code> sözleşmelerinde yaşar; tarayıcıya yalnızca <strong>3.79 KB gzip</strong> mikro-runtime iner.
+      </div>
+
+      <div class="metrics-strip">
+        <div class="metric-cell"><span class="metric-val">0 paket</span><span class="metric-lbl">dependencies: {} · Air-Gap</span></div>
+        <div class="metric-cell"><span class="metric-val">3.79 KB</span><span class="metric-lbl">ahtml.js gzip (18.3x küçük)</span></div>
+        <div class="metric-cell"><span class="metric-val">50.0 KB</span><span class="metric-lbl">Air-Gap .tar.gz (217x küçük)</span></div>
+        <div class="metric-cell"><span class="metric-val">3.42 ms</span><span class="metric-lbl">Streaming TTFS p50</span></div>
+        <div class="metric-cell"><span class="metric-val">45 / 45</span><span class="metric-lbl">Birim testi (~574 ms)</span></div>
+      </div>
+
+      <section id="protocol">
+        <h2><span class="sec-num">01</span>Protokol İnceleyici (HTML · .cproc · SSE · v0.3 Güvenlik)</h2>
+        <div class="inspector">
+          <div class="tab-bar" role="tablist">
+            <button class="tab-btn" role="tab" aria-selected="true" data-tab="t-html">HTML Yüzeyi (0 JS)</button>
+            <button class="tab-btn" role="tab" aria-selected="false" data-tab="t-cproc">sap-bakim.cproc</button>
+            <button class="tab-btn" role="tab" aria-selected="false" data-tab="t-sse">D-V-C-R SSE Akışı</button>
+            <button class="tab-btn" role="tab" aria-selected="false" data-tab="t-sec">v0.3 Güvenlik Zırhı</button>
+          </div>
+          <div class="tab-panel" id="t-html">
+<pre class="code-block">&lt;agent id="sap-bakim" src="/cproc/sap-bakim"
+       context="#ekipman-tablo" allow-templates="#ozet-karti"&gt;
+  &lt;tool name="sap_iw31_create_order" effect="write"
+        require-approval="#onay-dialog"&gt;&lt;/tool&gt;
+&lt;/agent&gt;
+
+&lt;form action="agent:#sap-bakim" target="#sonuc" swap="append" stream&gt;
+  &lt;input name="soru" placeholder="P-204 pompası için IW31 iş emri aç" required&gt;
+  &lt;button type="submit"&gt;Çalıştır&lt;/button&gt;
+&lt;/form&gt;
+
+&lt;!-- Hassas hücreler tarayıcıdan hiç dışarı çıkmaz --&gt;
+&lt;td data-agent-ignore&gt;PLC-10.24.8.14 / TOKEN-991&lt;/td&gt;
+
+&lt;template id="ozet-karti"&gt;
+  &lt;article class="card"&gt;
+    &lt;h3 slot="baslik"&gt;&lt;/h3&gt; &lt;p slot="icerik"&gt;&lt;/p&gt; &lt;small slot="kaynak"&gt;&lt;/small&gt;
+  &lt;/article&gt;
+&lt;/template&gt;</pre>
+          </div>
+          <div class="tab-panel hidden" id="t-cproc">
+<pre class="code-block">[procedure]
+id = "sap-bakim"
+version = "0.3"
+mode = "structured-slot"
+
+[model]
+profile = "reasoning"        # Yerel llama.cpp / Beartell BearHive
+temperature = 0.2
+max_tokens = 1024
+timeout_ms = 45000
+max_tool_hops = 3
+
+[contract]
+allowed_templates = ["ozet-karti", "isg-uyari"]
+slots = { baslik = "string(min=3,max=80)", icerik = "string", kaynak = "string" }
+
+[dlp]
+enabled = true
+rules = ["tr_tckn", "iban", "secret_token", "private_ip", "credit_card"]
+
+[[tools]]
+name = "sap_iw31_create_order"
+transport = "mcp"            # Arka kapı MCP JSON-RPC 2.0
+endpoint = "http://127.0.0.1:3000/internal/mcp"
+mcp_tool = "sap_iw31_create_order"
+effect = "write"</pre>
+          </div>
+          <div class="tab-panel hidden" id="t-sse">
+<pre class="code-block">event: state
+data: {"tx_id":"tx_a1c4","state":"thinking"}
+
+event: approval-required
+data: {"tx_id":"tx_a1c4","call_id":"c_0","tool":"sap_iw31_create_order",
+       "args":{"ekipman":"P-204","oncelik":"Yuksek"},
+       "args_sha256":"7c91...e4b2","approval_token":"9f3a...81c0"}
+
+/* Kullanıcı &lt;dialog role="agent-approval"&gt; üzerinden Onayla dediğinde:
+   POST /cproc/tx/tx_a1c4/decision  {call_id, decision:"approve", approval_token} */
+
+event: slot-delta
+data: {"tx_id":"tx_a1c4","template":"ozet-karti","slot":"baslik","chunk":"IW31 İş Emri Açıldı"}
+
+event: commit
+data: {"tx_id":"tx_a1c4","confidence":"high","mutated":true}</pre>
+          </div>
+          <div class="tab-panel hidden" id="t-sec">
+<pre class="code-block">1. Yapısal XSS İmkansızlığı : ahtml.js içinde 0 innerHTML / eval; yalnızca textContent.
+2. Çift Katmanlı Gizlilik   : Tarayıcı [data-agent-ignore] + Sunucu DLP (src/dlp.mjs).
+3. Kriptografik HITL        : HMAC-SHA256 approval_token + args_sha256 + Same-Origin (403).
+4. Kısmi Etki & Idempotency : X-Idempotency-Key + partial-commit + SSR tablo yenileme.
+5. 1-Hop Araç Onarımı       : JSON Schema ön-doğrulama; hatalı argümanda &lt;dialog&gt; açılmaz.</pre>
+          </div>
+        </div>
+      </section>
+
+      <section id="architecture">
+        <h2><span class="sec-num">02</span>4 Katmanlı Mimari · Beartell BearHive × Poleposition × A-HTML</h2>
+<pre class="ascii-box">+------------------------------------------------------------------+
+| Katman 4 · A-HTML Yüzeyi (Tarayıcı, 12.21 KB ham / 3.79 KB gzip) |
+|   &lt;agent&gt;, &lt;tool&gt;, &lt;form action="agent:#..."&gt;, &lt;output&gt;,         |
+|   &lt;template&gt;+[slot], &lt;dialog role="agent-approval"&gt;              |
++---------------------------------+--------------------------------+
+                                  | POST /cproc/{id} + SSE (D-V-C-R)
+                                  v
++------------------------------------------------------------------+
+| Katman 3 · D-V-C-R Cognitive Gateway (Node 20+, 0 npm paketi)    |
+|   DLP · IncrementalSlotParser · Schema 1-Hop · HMAC HITL · Audit |
++----------------+----------------------------------+--------------+
+                 | hot-reload                       | HTTP / MCP
+                 v                                  v
++--------------------------------+  +------------------------------+
+| Katman 2 · cprocs/*.cproc      |  | Arka Kapı Araç Konektörleri  |
+|   13 TOML sözleşmesi           |  |   REST + MCP JSON-RPC 2.0    |
++----------------+---------------+  |   (SAP, Poleposition, SIEM)  |
+                 |                  +------------------------------+
+                 v /v1/chat/completions
++------------------------------------------------------------------+
+| Katman 1 · Beartell BearHive (Air-Gap) · llama.cpp (Gemma 4 E4B) |
++------------------------------------------------------------------+</pre>
+      </section>
+
+      <section id="benchmark">
+        <h2><span class="sec-num">03</span>8 Metrikli Tekrarlanabilir Benchmark (Apple M4 · Node v26.8.1 · 100 Tur)</h2>
+        <p>Aynı 5 özellikli "Fatura HITL" ekranı, en yalın (best-case) <code>React 19 + Vite 6 + Express 5</code> kontrol uygulamasıyla ortak 0 ms Mock LLM karşısında yarıştırıldı (<code>node benchmarks/compare.mjs</code>).</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>#</th><th>Metrik</th><th>A-HTML (v0.3)</th><th>React 19 + Vite 6 + Express 5</th><th>Fark</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="num">1</td><td>Uygulama Kodu (LoC)</td><td class="num"><strong>157</strong> (0 satır istemci JS)</td><td class="num">525 (246c + 279s)</td><td class="win">%70.1 daha az kod</td></tr>
+              <tr><td class="num">2</td><td>Harici npm Bağımlılığı</td><td class="num"><strong>0 paket</strong></td><td class="num">5 doğrudan / 178 toplam</td><td class="win">178 → 0 paket</td></tr>
+              <tr><td class="num">3</td><td>Disk Ayak İzi (node_modules)</td><td class="num"><strong>0.00 MB</strong> (0 dosya)</td><td class="num">47.34 MB (2,813 dosya)</td><td class="win">%100 sıfır disk</td></tr>
+              <tr><td class="num">4</td><td>Tarayıcı JS Yükü</td><td class="num"><strong>12.21 KB</strong> · 3.79 KB gzip</td><td class="num">223.12 KB · 69.48 KB gzip</td><td class="win">18.3x daha küçük</td></tr>
+              <tr><td class="num">5</td><td>Cold Build Süresi</td><td class="num"><strong>0 ms</strong> (derleme yok)</td><td class="num">531 ms (vite build)</td><td class="win">Bundler yok</td></tr>
+              <tr><td class="num">6</td><td>Air-Gap .tar.gz Arşivi</td><td class="num"><strong>50.0 KB</strong></td><td class="num">10.61 MB</td><td class="win">217x daha küçük</td></tr>
+              <tr><td class="num">7a</td><td>Streaming TTFS (100 tur)</td><td class="num"><strong>p50 = 3.42 ms</strong> · p95 = 5.26 ms</td><td class="num">p50 = 3.52 ms · p95 = 4.83 ms</td><td class="win">p50'de önde</td></tr>
+              <tr><td class="num">7b</td><td>HITL Onay → DB Commit</td><td class="num"><strong>p50 = 9.58 ms</strong> · p95 = 11.70 ms</td><td class="num">p50 = 7.67 ms · p95 = 9.32 ms</td><td class="note">~1.9 ms HMAC+DLP</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="demos">
+        <h2><span class="sec-num">04</span>9 Canlı Dikey Kurumsal Uygulama (13 .cproc · SQLite WAL)</h2>
+        <div class="demo-grid">
+          <div class="demo-item"><div class="demo-head">01 · KRİTİK ALTYAPI · MCP</div><h3>SAP PM/MM &amp; Poleposition</h3><p>IW31/ME51N HITL → MCP <code>tools/call</code> + 1000 ms reaktif İSG/PTW alarmı.</p></div>
+          <div class="demo-item"><div class="demo-head">02 · IEC 62443 · SOC</div><h3>Cyber Security OT/IT SOC</h3><p>PLC IP &amp; FW Token çift katmanlı maskeleme + zorunlu analist HITL müdahale.</p></div>
+          <div class="demo-item"><div class="demo-head">03 · FİNANS · SESSION</div><h3>Fatura Analiz Masası</h3><p>4 turlu commit-only oturum belleği, IBAN DLP ve F5'siz SSR tablo yenileme.</p></div>
+          <div class="demo-item"><div class="demo-head">04 · SAĞLIK · KVKK</div><h3>Klinik Karar Destek (EHR)</h3><p>TCKN maskeleme, doktor HITL ve Varfarin + İbuprofen anlık etkileşim uyarısı.</p></div>
+          <div class="demo-item"><div class="demo-head">05 · DEVOPS · SRE</div><h3>Runbook Konsolu</h3><p>Secret maskeleme ve üretim servislerinde HITL onaylı kontrollü rollback.</p></div>
+          <div class="demo-item"><div class="demo-head">06 · MULTIMODAL VISION</div><h3>Fiş &amp; Hasar Görsel Analizi</h3><p>Yerel Gemma 4 E4B Vision modeliyle görsel inceleme ve onaylı kayıt açma.</p></div>
+          <div class="demo-item"><div class="demo-head">07 · HUKUK</div><h3>Sözleşme Risk İnceleme</h3><p>3 kademeli şablon kilidi (<code>#dusuk-risk / #orta-risk / #kritik-madde</code>).</p></div>
+          <div class="demo-item"><div class="demo-head">08 · E-TİCARET · CRM</div><h3>Destek &amp; İade Triage</h3><p>Kart/fraud puanı gizleme, HITL iade ve canlı üslup/politika denetimi.</p></div>
+          <div class="demo-item"><div class="demo-head">09 · EĞİTİM</div><h3>Sokratik Çalışma Sayfası</h3><p>Eğitmen cevap anahtarı gizli; <code>trigger="idle(1200ms)"</code> Sokratik ipucu.</p></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- RETRO 16-PAGE RFC VIEW -->
+    <div id="viewRfc" class="hidden">
+      <div class="rfc-toolbar">
+        <span><strong>RFC-0001.txt</strong> · 16 Sayfa · 72 Sütun × 58 Satır · Beartell (www.beartell.com)</span>
+        <div class="rfc-actions">
+          <button class="btn" id="btnToggleRaw" type="button">Ham Sürekli Metin</button>
+          <button class="btn" id="btnCopyRfc" type="button">Kopyala</button>
+          <button class="btn" id="btnDownloadRfc" type="button">RFC-0001.txt İndir</button>
+        </div>
+      </div>
+      <nav class="page-nav" id="pageNav" aria-label="Sayfa Atlama"></nav>
+      <div id="rfcPaginated"></div>
+      <pre class="rfc-raw-box hidden" id="rfcRawBox"></pre>
+    </div>
+
+    <footer>
+      <span>Beartell A-HTML Working Group · RFC-0001 v0.3 · MIT License</span>
+      <span><a href="https://www.beartell.com" target="_blank" rel="noopener">https://www.beartell.com</a> · <a href="/">Showcase</a></span>
+    </footer>
+  </main>
+
+  <script>
+    const RFC_RAW = "Network Working Group                                 Beartell A-HTML WG\nRequest for Comments: 0001                                      Beartell\nCategory: Experimental                                     December 2026\nISSN: 0000-0000                                 https://www.beartell.com\n\n\n        Agentic HTML (A-HTML) and the Cognitive Web Stack (v0.3)\n\nAbstract\n\n   This document specifies Agentic HTML (A-HTML) version 0.3 and the\n   four-layer Cognitive Web Stack.  A-HTML integrates probabilistic\n   Large Language Models (LLMs) directly into standard HTML5, CSS, and\n   HTTP/SSE hypermedia without client-side application JavaScript,\n   framework SDKs, or external runtime dependencies.\n\n   A-HTML introduces six declarative markup primitives, a server-side\n   Cognitive Procedure (.cproc) contract format, and the Draft-Verify-\n   Commit/Rollback (D-V-C-R) transactional wire protocol.  To support\n   regulated and air-gapped enterprise environments (ERP/SAP, OT/IT\n   SOC, EHR, Legal, Finance), version 0.3 mandates structural XSS\n   impossibility via textContent-only \u003ctemplate> slots, two-layer\n   privacy protection (client data-agent-ignore and server-side DLP),\n   cryptographically signed Human-in-the-Loop (HITL) approvals via\n   HMAC-SHA256, idempotent write execution with partial-commit\n   semantics, and deterministic pre-execution tool argument validation.\n\nStatus of This Memo\n\n   This document defines an Experimental protocol for the Internet and\n   air-gapped enterprise web communities.  It does not specify an\n   Internet standard of any kind.  Discussion and suggestions for\n   improvement are requested via https://www.beartell.com and the\n   A-HTML Working Group repository.  Distribution of this memo is\n   unlimited.\n\nCopyright Notice\n\n   Copyright (c) 2026 Beartell (https://www.beartell.com) and the\n   persons identified as the document authors.  All rights reserved.\n\n   This document is subject to BCP 78 style open specification reuse.\n   Implementers are granted a perpetual, royalty-free license to\n   implement compliant clients, gateways, and .cproc runtimes in both\n   open-source and commercial air-gapped systems.\n\n\n\n\n\n\n\n\n\n\n\n\nBeartell A-HTML WG            Experimental                      [Page 1]\n\f\nRFC 0001               Agentic HTML (A-HTML) v0.3          December 2026\n\n\nTable of Contents\n\n   1.  Introduction .................................................  3\n       1.1.  Design Axioms ..........................................  3\n       1.2.  Explicit Non-Goals .....................................  3\n   2.  Terminology and Conventions ..................................  3\n   3.  Architectural Overview .......................................  4\n       3.1.  Four-Layer Cognitive Web Stack .........................  4\n       3.2.  Front-Door A-HTML vs. Back-Door MCP (7-Step Flow) ......  5\n   4.  A-HTML Declarative Markup Vocabulary .........................  6\n       4.1.  Core Structural Primitives .............................  6\n       4.2.  DOM Context Capture and Privacy Wall ...................  7\n       4.3.  Agentic CSS State Mapping ..............................  7\n       4.4.  Live SSR Table Refresh After Mutation ..................  7\n   5.  Cognitive Procedure (.cproc) Contract Format .................  8\n       5.1.  TOML Subset and Schema .................................  8\n       5.2.  Atomic Hot-Reload Semantics ............................  8\n   6.  The D-V-C-R Transactional Wire Protocol ......................  9\n       6.1.  Transaction State Machine ..............................  9\n       6.2.  Procedure Invocation (POST /cproc/{id}) ................ 10\n       6.3.  SSE Event Stream ABNF Grammar .......................... 10\n       6.4.  HITL Decision Endpoint ................................. 11\n       6.5.  Partial-Commit and Idempotent Write Semantics .......... 11\n   7.  Streaming Parsing, VERIFY, and 1-Hop Self-Repair ............. 12\n       7.1.  Incremental JSON Slot Parsing .......................... 12\n       7.2.  Deterministic VERIFY Gate .............................. 12\n       7.3.  Tool Argument Pre-Validation and 1-Hop Repair .......... 12\n   8.  Security Considerations ...................................... 13\n       8.1.  Structural XSS Impossibility ........................... 13\n       8.2.  Two-Layer Privacy (Client Wall + Server DLP) ........... 13\n       8.3.  Cryptographic HITL Approval Binding (HMAC-SHA256) ...... 14\n       8.4.  SSRF Allowlist, Session Isolation, and Audit Trail ..... 14\n   9.  Reference Implementation and Verified Benchmarks ............. 15\n   10. Ecosystem Positioning ........................................ 15\n   11. IANA and HTTP Header Considerations .......................... 15\n   12. References ................................................... 16\n       12.1. Normative References ................................... 16\n       12.2. Informative References ................................. 16\n   Appendix A. Complete End-to-End Wire Trace ....................... 16\n   Author's Address ................................................. 16\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nBeartell A-HTML WG            Experimental                      [Page 2]\n\f\nRFC 0001               Agentic HTML (A-HTML) v0.3          December 2026\n\n\n1.  Introduction\n\n   In the 1990s, the HTML \u003cform> element made client-server data\n   exchange a native capability of the Web without requiring custom\n   JavaScript.  Modern enterprise adoption of Large Language Models\n   (LLMs), however, remains trapped inside isolated chat sidebars or\n   heavy Single-Page Application (SPA) SDKs carrying hundreds of\n   transitive packages and complex client-side state machines.\n\n   Agentic HTML (A-HTML) brings Human + AI Co-Work Surfaces -- across\n   ERP/SAP, Healthcare (EHR), DevOps (SRE), Legal, CRM, OT/IT Cyber\n   Security (IEC 62443), Multimodal Vision, and Education -- directly\n   into standard HTML5, CSS, and HTTP/SSE hypermedia.  Just as SQL\n   Stored Procedures decoupled relational business logic from view\n   code, A-HTML decouples prompts, model routing, and tool endpoints\n   from browser markup.\n\n1.1.  Design Axioms\n\n   1.  Zero External Runtime Dependencies:  A compliant reference stack\n       MUST operate with zero third-party packages and 100% Air-Gap\n       compatibility.\n   2.  Structural XSS Impossibility:  Model output MUST NEVER be\n       assigned to innerHTML, outerHTML, or insertAdjacentHTML.\n   3.  Two-Layer Privacy:  Sensitive DOM nodes MUST NOT leave the\n       browser, and server DLP MUST redact residual secrets before LLM\n       invocation.\n   4.  Contract Boundary:  System prompts, model identifiers, API keys,\n       and backend tool URLs MUST reside solely in server-side .cproc\n       contracts, never in HTML attributes.\n   5.  D-V-C-R & Mandatory HITL:  Every state-mutating write tool MUST\n       require cryptographically verified human approval before\n       execution.\n   6.  Simplicity Budget:  The markup vocabulary MUST remain strictly\n       bounded to six core primitives and five observable states.\n\n1.2.  Explicit Non-Goals\n\n   To avoid framework bloat, A-HTML explicitly prohibits: (a) control-\n   flow tags (\u003cif>, \u003cfor>, \u003cswitch>) in markup; (b) model\n   hyperparameters (temperature, api-key) in DOM attributes; (c) client\n   state stores or Virtual DOM diffing; (d) multi-agent DAG\n   orchestration in HTML; and (e) arbitrary runtime HTML/JS generation.\n\n2.  Terminology and Conventions\n\n   The key words \"MUST\", \"MUST NOT\", \"REQUIRED\", \"SHALL\", \"SHALL NOT\",\n   \"SHOULD\", \"SHOULD NOT\", \"RECOMMENDED\", \"MAY\", and \"OPTIONAL\" in this\n   document are to be interpreted as described in [RFC2119].\n\n   Cognitive Procedure (.cproc):  Versioned server-side TOML contract\n      defining model profile, prompt, slots, DLP, and tool bindings.\n\n\nBeartell A-HTML WG            Experimental                      [Page 3]\n\f\nRFC 0001               Agentic HTML (A-HTML) v0.3          December 2026\n\n\n3.  Architectural Overview\n\n3.1.  Four-Layer Cognitive Web Stack\n\n   A-HTML separates probabilistic inference from deterministic browser\n   rendering through four strictly isolated layers:\n\n   +-----------------------------------------------------------------+\n   | Layer 4: A-HTML Surface (Browser, ~12 KB raw / 3.8 KB gzip)     |\n   |   \u003cagent>, \u003ctool>, \u003cform action=\"agent:#...\">, \u003coutput>,        |\n   |   \u003ctemplate>+[slot], \u003cdialog role=\"agent-approval\">             |\n   |   - Zero application JS, zero innerHTML, data-agent-ignore wall |\n   +------------------------------+----------------------------------+\n                                  | HTTPS POST + text/event-stream\n                                  v (D-V-C-R + HMAC approval_token)\n   +-----------------------------------------------------------------+\n   | Layer 3: D-V-C-R Cognitive Gateway (Deterministic Valve)        |\n   |   - Server DLP Redaction (TCKN, IBAN, JWT/Secret, Card, OT IP)  |\n   |   - IncrementalSlotParser (chunk-safe, template-locked FSM)     |\n   |   - Pre-Execution Tool Schema Validator (1-hop self-repair)     |\n   |   - HMAC-SHA256 HITL Gate + Same-Origin + X-Idempotency-Key     |\n   |   - Commit-Only Session Store + JSONL/SIEM Audit + SQLite WAL   |\n   +--------------+----------------------------------+---------------+\n                  | reads / hot-reloads              | executes\n                  v                                  v\n   +------------------------------+  +-------------------------------+\n   | Layer 2: Cognitive Procedures|  | Back-Door Connectors          |\n   |   cprocs/*.cproc (TOML)      |  |   transport=\"http\" -> REST    |\n   |   - profile: fast|vision|... |  |   transport=\"mcp\"  -> MCP     |\n   |   - allowed_templates & slots|  |     (JSON-RPC 2.0 Streamable  |\n   |   - [dlp] & [[tools]]        |  |      HTTP + SSRF allowlist)   |\n   +--------------+---------------+  +-------------------------------+\n                  | OpenAI-compatible /v1/chat/completions\n                  v (response_format json_schema + stream: true)\n   +-----------------------------------------------------------------+\n   | Layer 1: Inference Runtime (Air-Gap or Cloud)                   |\n   |   llama.cpp (Gemma 4 E4B Vision / LFM3), Beartell BearHive,     |\n   |   or any OpenAI-compatible inference endpoint                   |\n   +-----------------------------------------------------------------+\n\n   In this stack, Layer 3 acts as a deterministic membrane: the\n   browser never trusts raw model output, and the inference engine\n   never directly touches enterprise write endpoints without an\n   explicit, cryptographically verified human signature.\n\n   Model substitutions at Layer 1 (e.g., migrating from LFM3-Omni-2B\n   to Gemma-4-E4B-it Vision or Beartell BearHive) require ZERO changes\n   to Layer 4 HTML documents or browser runtime code.\n\n   Cognitive Transaction (tx_id):  A single D-V-C-R execution lifecycle\n      from user intent submission to commit, partial-commit, or\n      rollback.\n\n\nBeartell A-HTML WG            Experimental                      [Page 4]\n\f\nRFC 0001               Agentic HTML (A-HTML) v0.3          December 2026\n\n\n3.2.  Front-Door A-HTML vs. Back-Door MCP (7-Step Flow)\n\n   A-HTML and the Model Context Protocol (MCP) solve orthogonal\n   problems.  A-HTML governs the front-door Human + AI browser surface,\n   whereas MCP serves as an optional back-door connector behind Layer 3\n   when a procedure tool specifies transport = \"mcp\".\n\n   Browser (ahtml.js)       D-V-C-R Gateway        LLM        MCP/REST\n         |                        |                 |            |\n   (1)   |-- POST /cproc/{id} --->|                 |            |\n         |   [sanitized context]  |                 |            |\n         |                        |-- DLP redact -->|            |\n   (2)   |                        |-- stream req -->|            |\n         |                        |                 |            |\n   (3)   |                        |\u003c-- tool_call ---|            |\n         |                        |  [schema check] |            |\n         |                        |  (if invalid -> 1-hop fix)   |\n   (4)   |\u003c- approval-required ---|  (effect=write) |            |\n         |   {approval_token,     |                 |            |\n         |    args_sha256}        |                 |            |\n         |                        |                 |            |\n   [User inspects \u003cdialog role=\"agent-approval\">]   |            |\n   (5)   |-- POST .../decision -->|                 |            |\n         |   {decision, token}    | [Origin+HMAC]   |            |\n         |                        |                 |            |\n   (6)   |                        |--- tools/call / HTTP ------->|\n         |                        |   [X-Idempotency-Key + SSRF] |\n         |                        |\u003c-- tool result --------------|\n         |                        |                 |            |\n         |                        |-- tool result ->|            |\n         |\u003c-- slot-delta (live) --|\u003c-- JSON stream -|            |\n   (7)   |\u003c-- commit {mutated} ---|  [VERIFY+Audit] |            |\n         |-- GET SSR refresh ---->|                 |            |\n         |   [DOMParser replace]  |                 |            |\n\n   Step Summary:\n   1. Browser collects inputs (form, image file, or idle trigger),\n      strips data-agent-ignore nodes, and opens a POST SSE stream.\n   2. Gateway loads .cproc, resolves [model].profile, runs server DLP,\n      converts DOM tables to Markdown, and streams to Layer 1.\n   3. LLM emits final structured JSON or a tool_call.  Gateway\n      validates tool arguments against the JSON Schema before acting.\n   4. For effect=\"write\" tools, Gateway registers pending approval\n      BEFORE emitting approval-required (eliminating race conditions).\n   5. Human approves or denies in native \u003cdialog>.  Deny triggers\n      rollback without mutating storage or session memory.\n   6. Approved write tools execute via transport=\"http\" or\n      transport=\"mcp\" (JSON-RPC 2.0) with X-Idempotency-Key.\n   7. Final JSON streams through IncrementalSlotParser and VERIFY.\n      On commit {mutated:true}, ahtml.js fetches fresh SSR HTML and\n      updates tables via DOMParser + replaceChildren (no innerHTML).\n\n\n\nBeartell A-HTML WG            Experimental                      [Page 5]\n\f\nRFC 0001               Agentic HTML (A-HTML) v0.3          December 2026\n\n\n4.  A-HTML Declarative Markup Vocabulary\n\n4.1.  Core Structural Primitives\n\n   A-HTML defines six declarative primitives.  Conformant clients MUST\n   support all six using standard HTML5 parsing without requiring\n   custom browser engines:\n\n   1. \u003cagent>\n      Declares a binding to a server-side Cognitive Procedure.\n      Required attributes:\n        id              Unique DOM identifier referenced by forms.\n        src             Relative or same-origin URL (/cproc/{id}).\n      Optional attributes:\n        context         Comma-separated CSS selectors for DOM snapshot.\n        memory          \"none\" (default) | \"session\" | \"dom\".\n        allow-templates Comma-separated \u003ctemplate> IDs (e.g. #card).\n\n   2. \u003ctool>\n      Nested inside \u003cagent>.  Declares client-side UI bindings for\n      server-defined tools (URLs and secrets MUST NOT appear here).\n      Attributes:\n        name              Must match [[tools]].name in .cproc.\n        effect            \"read\" | \"write\".\n        require-approval  CSS selector for target \u003cdialog> element.\n\n   3. \u003cform action=\"agent:#id\">\n      Standard HTML form whose action URI uses the \"agent:#\" scheme.\n      Client runtime MUST intercept submit via event delegation,\n      call preventDefault(), collect FormData (including optional\n      \u003cinput type=\"file\" accept=\"image/*\"> as data URLs for Vision\n      profiles), and initiate a D-V-C-R transaction.\n      Optional attributes:\n        target   CSS selector for destination \u003coutput> (default output).\n        swap     \"replace\" (default) | \"append\" | \"slot\".\n        stream   Boolean attribute indicating live token rendering.\n\n   4. \u003coutput>\n      Standard HTML5 output element extended with reactive triggers:\n        agent    Target agent selector (e.g., \"#isg-kontrol\").\n        for      Space-separated list of observed input element IDs.\n        trigger  \"submit\" | \"idle(\u003cms>ms)\" (debounced input observer).\n\n   5. \u003ctemplate> and [slot] / [data-slot]\n      Defines the sole structural DOM fragments an agent MAY clone.\n      The client runtime MUST clone template.content and populate\n      matched [slot=\"name\"] or [data-slot=\"name\"] descendants solely\n      via Node.textContent.\n\n   6. \u003cdialog role=\"agent-approval\">\n      Native HTML5 modal dialog invoked via showModal() on\n      approval-required events, returning \"approve\" or \"deny\".\n\n\nBeartell A-HTML WG            Experimental                      [Page 6]\n\f\nRFC 0001               Agentic HTML (A-HTML) v0.3          December 2026\n\n\n4.2.  DOM Context Capture and Privacy Wall\n\n   When an \u003cagent> defines a context attribute, the client runtime MUST\n   snapshot matching DOM elements at transaction initiation time.\n   Before serialization, the client MUST exclude any element matching\n   the mandatory privacy selector:\n\n      script, style, input[type=\"password\"], [data-agent-ignore]\n\n   Exclusion rules:\n   - For \u003ctable> elements, cells whose ancestor or self matches the\n     privacy selector MUST be omitted from the extracted 2D matrix.\n   - For container elements, the runtime MUST operate on a detached\n     cloneNode(true), remove all excluded descendants, and extract\n     normalized textContent.\n   - Excluded fields (e.g., national IDs, PLC IPs, API secrets, card\n     scores, instructor answer keys) MUST NEVER be transmitted over\n     the network.\n\n4.3.  Agentic CSS State Mapping\n\n   Because probabilistic UI elements transition through asynchronous\n   cognitive phases, A-HTML exposes five observable states on the\n   target \u003coutput> element via data-agent-state and\n   data-agent-confidence attributes:\n\n   Conceptual Selector     Attribute Selector (v0.3)          Meaning\n   ----------------------  ---------------------------------  -------\n   :thinking               [data-agent-state=\"thinking\"]      Awaiting\n   :streaming              [data-agent-state=\"streaming\"]     Flowing\n   :awaiting-approval      [data-agent-state=\"awaiting-       HITL\n                            approval\"]                        paused\n   :partial-commit         [data-agent-state=\"partial-        Write ok\n                            commit\"]                          summary\n                                                              failed\n   :rollback               [data-agent-state=\"rollback\"]      Reverted\n   :uncertain              [data-agent-confidence=\"low\"]      Low conf\n\n   Upon clean completion, data-agent-state transitions to \"idle\".\n   When data-agent-state is \"rollback\", any [data-tx-draft] node MUST\n   be removed and prior replaced nodes MUST be restored.\n\n4.4.  Live SSR Table Refresh After Mutation\n\n   When a commit or partial-commit event includes \"mutated\": true, the\n   client runtime SHOULD perform a same-origin GET request to the\n   current document URL, parse the HTML response with DOMParser,\n   locate context-referenced elements (such as \u003ctable> IDs), and\n   update them via Element.replaceChildren() using imported nodes.\n   This achieves zero-F5 live data synchronization without client\n   state stores or innerHTML.\n\n\n\nBeartell A-HTML WG            Experimental                      [Page 7]\n\f\nRFC 0001               Agentic HTML (A-HTML) v0.3          December 2026\n\n\n5.  Cognitive Procedure (.cproc) Contract Format\n\n5.1.  TOML Subset and Schema\n\n   Cognitive Procedures reside on the server (cprocs/*.cproc) using a\n   deterministic TOML subset ([table], [[array]], \"\"\"...\"\"\" multi-line\n   strings, inline tables { k = \"v\" }, arrays, booleans, numbers):\n\n      [procedure]\n      id = \"sap-bakim\"             # Unique URL slug (/cproc/{id})\n      version = \"0.3\"              # Semantic contract version\n      mode = \"structured-slot\"     # \"structured-slot\" | \"text\"\n\n      [model]\n      profile = \"reasoning\"        # \"fast\" | \"vision\" | \"reasoning\"\n      temperature = 0.2            # 0.0 .. 2.0\n      max_tokens = 1024            # Mandatory token budget\n      timeout_ms = 45000           # Mandatory wall-clock budget\n      max_tool_hops = 3            # Mandatory loop bound (default 3)\n\n      [system]\n      instruction = \"\"\"System prompt isolated from browser DOM.\"\"\"\n\n      [contract]\n      allowed_templates = [\"ozet-karti\", \"kritik-madde\"]\n      slots = { baslik = \"string(min=3,max=80)\", icerik = \"string\" }\n\n      [dlp]                        # Optional; safe defaults if omitted\n      enabled = true\n      rules = [\"tr_tckn\", \"iban\", \"secret_token\", \"private_ip\"]\n\n      [[tools]]\n      name = \"sap_iw31_create_order\"\n      description = \"Creates an SAP PM maintenance notification.\"\n      transport = \"mcp\"            # \"http\" (default) | \"mcp\"\n      endpoint = \"http://127.0.0.1:3000/internal/mcp\"\n      mcp_tool = \"sap_iw31_create_order\"\n      effect = \"write\"             # \"read\" | \"write\"\n\n   When [dlp] is omitted, a compliant Gateway MUST enable the default\n   baseline ruleset: [\"secret_token\", \"credit_card\", \"tr_tckn\"].\n   Gateways MUST intersect client-requested templates with\n   [contract].allowed_templates and reject empty intersections.\n\n5.2.  Atomic Hot-Reload Semantics\n\n   A Gateway watching cprocs/ via filesystem events MUST validate\n   modified .cproc files completely before swapping the in-memory\n   entry.  Syntax or schema errors MUST be logged while retaining the\n   previous known-good revision without dropping active transactions.\n\n\n\n\nBeartell A-HTML WG            Experimental                      [Page 8]\n\f\nRFC 0001               Agentic HTML (A-HTML) v0.3          December 2026\n\n\n6.  The D-V-C-R Transactional Wire Protocol\n\n6.1.  Transaction State Machine\n\n   Every A-HTML request executes as an explicit Draft-Verify-Commit/\n   Rollback (D-V-C-R) state machine identified by a unique tx_id:\n\n                       POST /cproc/{id}\n                              |\n                              v\n                       +--------------+\n                       |    BEGIN     |  (Parse + DLP + Profile)\n                       +------+-------+\n                              |\n                              v\n                       +--------------+\u003c--------------------+\n                       |    DRAFT     |  (LLM Stream / Hop) |\n                       +--+--------+--+                     |\n                          |        |                        |\n             tool_call    |        |  final JSON            |\n                          v        v                        |\n                 +------------+  +------------+             |\n                 | PRE-CHECK  |  |   VERIFY   |             |\n                 | (Schema)   |  | (Template  |             |\n                 +---+----+---+  |  & Slots)  |             |\n            invalid  |    | ok   +---+----+---+             |\n          (1-hop)    |    |     fail |    | pass            |\n            +--------+    |          |    +---------> [COMMIT]\n            |             v          |             (mutated=bool)\n            |      effect=\"write\"?   |\n            |      /            \\    |\n            |   no/              \\yes|\n            |    /                v  |\n            |   |    +-------------------+   deny/timeout/403\n            |   |    | AWAITING-APPROVAL |-------> [ROLLBACK]\n            |   |    +---------+---------+         (if 0 writes)\n            |   |              | approve (HMAC ok)\n            |   v              v\n            |  +---------------------------+\n            |  | EXECUTE (HTTP or MCP)     |\n            |  | [X-Idempotency-Key + SSRF]|\n            |  +-------------+-------------+\n            |                | tool result\n            +----------------+ (back to DRAFT within max_tool_hops)\n\n   Failure Transition Rule (v0.3):\n   If an error, timeout, or VERIFY failure occurs AFTER one or more\n   effect=\"write\" tools have succeeded (executedWrites.length > 0),\n   the Gateway MUST transition to [PARTIAL-COMMIT] rather than\n   [ROLLBACK] so that the client accurately reflects external state.\n\n\n\n\nBeartell A-HTML WG            Experimental                      [Page 9]\n\f\nRFC 0001               Agentic HTML (A-HTML) v0.3          December 2026\n\n\n6.2.  Procedure Invocation (POST /cproc/{id})\n\n   Clients initiate a transaction using standard HTTP/1.1 or HTTP/2:\n\n      POST /cproc/{id} HTTP/1.1\n      Content-Type: application/json\n      Accept: text/event-stream\n\n      {\n        \"tx_id\": \"tx_9f82a10c\",\n        \"session_id\": \"sess_41b0\",\n        \"inputs\": { \"soru\": \"104 nolu faturayi Isaretlendi yap\" },\n        \"context\": { \"#satis-tablosu\": [[\"ID\",\"Durum\"],[\"104\",\"...\"]] },\n        \"templates\": [\"ozet-karti\"],\n        \"images\": []\n      }\n\n   Error Status Codes (before SSE stream opens):\n      400 Bad Request   Malformed JSON request body.\n      404 Not Found     Procedure {id} does not exist.\n      405 Not Allowed   Non-POST method on /cproc/{id}.\n\n   Once validated, the Gateway MUST respond with HTTP 200 OK and:\n      Content-Type: text/event-stream; charset=utf-8\n      Cache-Control: no-cache\n      Connection: keep-alive\n\n   To prevent premature abort on Node.js and HTTP/1.1 servers, server\n   implementations MUST detect client disconnect on the response\n   stream (e.g., res.on(\"close\") when !res.writableEnded) rather than\n   on request body completion.\n\n6.3.  SSE Event Stream ABNF Grammar\n\n   The wire format follows RFC 5234 ABNF over UTF-8 text/event-stream:\n\n      stream       = *( frame )\n      frame        = \"event:\" SP event-name LF\n                     \"data:\" SP json-object LF LF\n      event-name   = \"state\" / \"slot-delta\" / \"approval-required\" /\n                     \"commit\" / \"partial-commit\" / \"rollback\"\n\n   Normative Event Payloads:\n   - state:             {\"tx_id\", \"state\": \"thinking\"|\"streaming\"|...}\n   - slot-delta:        {\"tx_id\", \"template\", \"slot\", \"chunk\"}\n   - approval-required: {\"tx_id\", \"call_id\", \"tool\", \"args\",\n                         \"approval_token\", \"args_sha256\", \"expires_at\"}\n   - commit:            {\"tx_id\", \"confidence\": \"high\"|\"medium\"|\"low\",\n                         \"mutated\": boolean}\n   - partial-commit:    {\"tx_id\", \"mutated\": true,\n                         \"executed_calls\": [...], \"reason\": string}\n   - rollback:          {\"tx_id\", \"reason\": string}\n\n\nBeartell A-HTML WG            Experimental                     [Page 10]\n\f\nRFC 0001               Agentic HTML (A-HTML) v0.3          December 2026\n\n\n6.4.  HITL Decision Endpoint\n\n   When the Gateway suspends a transaction for human approval, it MUST\n   register the pending approval handle BEFORE writing the\n   approval-required SSE frame to avoid client/server race conditions.\n\n   The client submits the human decision to:\n\n      POST /cproc/tx/{tx_id}/decision HTTP/1.1\n      Content-Type: application/json\n      Origin: http://127.0.0.1:3000\n\n      {\n        \"call_id\": \"call_0\",\n        \"decision\": \"approve\",\n        \"approval_token\": \"\u003chex-hmac-sha256>\"\n      }\n\n   Decision Endpoint Status Codes:\n      200 OK           Valid decision accepted and transaction resumed.\n      403 Forbidden    Origin mismatch, invalid/expired approval_token,\n                       or actor mismatch.  Approval MUST be rejected.\n      404 Not Found    No active pending approval for tx_id/call_id.\n\n   If the approval timer expires (default 60000 ms) or the SSE client\n   disconnects while suspended, the Gateway MUST fail closed (treat as\n   \"deny\") and emit rollback if no prior writes occurred.\n\n6.5.  Partial-Commit and Idempotent Write Semantics\n\n   Distributed enterprise writes (SAP IW31, ERP ledgers, SOC firewall\n   blocks) cannot be trivially rolled back once committed remotely.\n   Version 0.3 enforces two mandatory safeguards:\n\n   1. Deterministic Idempotency Key:\n      Every effect=\"write\" execution MUST transmit:\n        - HTTP REST:  Header \"X-Idempotency-Key: \u003ctx_id>:\u003ccall_id>\"\n        - MCP Call:   params._meta.idempotencyKey = \"\u003ctx_id>:\u003ccall_id>\"\n      Reference backends MUST deduplicate repeated keys (at least a\n      bounded in-memory window of 1000 keys in v0.3; persistent storage\n      RECOMMENDED for v0.4+) and return the original result without\n      creating duplicate records.\n\n   2. Partial-Commit Event:\n      If one or more write tools succeeded (executedWrites.length > 0)\n      and a subsequent LLM summary hop, VERIFY check, or tool call\n      fails, the Gateway MUST emit \"partial-commit\" with mutated=true\n      and log outcome=\"partial-commit\" in logs/audit.jsonl.\n      The client MUST discard incomplete draft text, set\n      data-agent-state=\"partial-commit\", and still perform live SSR\n      table refresh so the user sees the committed backend mutation.\n\n\n\nBeartell A-HTML WG            Experimental                     [Page 11]\n\f\nRFC 0001               Agentic HTML (A-HTML) v0.3          December 2026\n\n\n7.  Streaming Parsing, VERIFY, and 1-Hop Self-Repair\n\n7.1.  Incremental JSON Slot Parsing\n\n   To deliver sub-5ms streaming overhead while enforcing template\n   boundaries, Layer 3 employs a chunk-safe finite state machine\n   (IncrementalSlotParser) over the LLM token stream:\n\n   - Escape Safety:  Split escape sequences (\\\", \\n, \\uXXXX) spanning\n     arbitrary chunk boundaries MUST be decoded without corruption.\n   - Template Lockout Buffer:  If the LLM emits the \"slots\" object\n     before the \"template\" key, the parser MUST buffer slot deltas in\n     memory until \"template\" is parsed and verified against\n     allowed_templates.  If an unauthorized template name appears, the\n     parser MUST throw immediately without emitting any slot-delta.\n   - Unknown Slot Filtering:  Keys not declared in [contract].slots\n     MUST be silently ignored during streaming and rejected at VERIFY.\n\n7.2.  Deterministic VERIFY Gate\n\n   Before emitting \"commit\", the Gateway MUST parse the complete JSON\n   response and execute deterministic VERIFY rules:\n\n   1. Structural Completeness:  Truncated JSON (e.g., max_tokens cut)\n      MUST fail VERIFY and trigger rollback (or partial-commit).\n   2. Template Membership:  parsed.template MUST belong to the\n      intersection of client and .cproc allowed_templates.\n   3. Strict Slot Constraints:  Every slot value MUST satisfy its\n      .cproc declaration, including string(min=N,max=M) length bounds.\n      Undefined extra slots MUST cause VERIFY failure.\n   4. Commit-Only Memory Barrier:  When memory=\"session\" is active,\n      conversation turns MUST be appended to the SessionStore ONLY\n      after VERIFY succeeds and commit is emitted.  Rejected or failed\n      transactions MUST NEVER pollute session memory.\n\n7.3.  Tool Argument Pre-Validation and 1-Hop Repair\n\n   Compact on-premise LLMs (e.g., 2B-4B parameter GGUF models) may\n   occasionally emit malformed or incomplete tool arguments.  Before\n   opening a HITL \u003cdialog> or invoking any HTTP/MCP endpoint, the\n   Gateway MUST validate parsed tool arguments against the tool's\n   parameters JSON Schema (supporting required, type, enum, minLength,\n   maxLength, minimum, maximum, and additionalProperties: false).\n\n   If validation fails:\n   - The Gateway MUST NOT invoke the tool and MUST NOT open \u003cdialog>.\n   - Within the remaining max_tool_hops budget, the Gateway MUST append\n     a role=\"tool\" message containing structured validation_errors so\n     the LLM can self-repair in a single follow-up hop.\n   - If repair fails or max_tool_hops is exhausted, the transaction\n     MUST terminate safely via rollback (or partial-commit).\n\n\n\nBeartell A-HTML WG            Experimental                     [Page 12]\n\f\nRFC 0001               Agentic HTML (A-HTML) v0.3          December 2026\n\n\n8.  Security Considerations\n\n   Enterprise Co-Work Surfaces operate on untrusted page content,\n   regulated personal data (KVKK/GDPR/HIPAA), and high-impact OT/IT\n   actions (IEC 62443).  A-HTML enforces defense-in-depth at every\n   layer rather than relying on LLM prompt compliance.\n\n8.1.  Structural XSS Impossibility\n\n   Prompt injection embedded inside a database table or user form\n   cannot escalate to Cross-Site Scripting (XSS) because:\n   1. The client runtime (ahtml.js) MUST NOT call innerHTML,\n      outerHTML, document.write, insertAdjacentHTML, or eval.\n   2. All model-generated strings enter the DOM strictly through\n      Node.textContent inside pre-authored \u003ctemplate> clones.\n   3. Server-side SSR table rendering MUST escape all dynamic cells\n      (&, \u003c, >, \", ') before returning HTML.\n\n8.2.  Two-Layer Privacy (Client Wall + Server DLP)\n\n   A-HTML protects confidential data with two independent barriers:\n\n   Layer A -- Browser Privacy Wall (Section 4.2):\n      Nodes tagged with data-agent-ignore, plus \u003cscript>, \u003cstyle>, and\n      password inputs, are stripped in the browser and never cross the\n      network.\n\n   Layer B -- Server-Side Deterministic DLP (src/dlp.mjs):\n      Even if an author omits data-agent-ignore or a user pastes a\n      secret into a free-text input, Layer 3 recursively scans\n      user_inputs and untrusted_dom_context before LLM invocation\n      using non-mutating deterministic detectors:\n\n      Rule Name      Validation Method             Replacement Token\n      -------------  ----------------------------  --------------------\n      tr_tckn        11 digits + official mod-10   [REDACTED:TCKN]\n      credit_card    13-19 digits + Luhn checksum  [REDACTED:CARD]\n      secret_token   JWT, Bearer, sk-*, ghp_*      [REDACTED:SECRET]\n      iban           TR + 24 digits                [REDACTED:IBAN]\n      private_ip     RFC 1918 (10/8, 172.16/12,    [REDACTED:PRIVATE_IP]\n                     192.168/16; opt-in per cproc)\n\n   Raw redacted values MUST NEVER be sent to the LLM and MUST NEVER be\n   written to logs/audit.jsonl; only rule-level hit counters\n   (dlp_redactions: { rule: count }) are recorded for compliance.\n\n   Furthermore, user_inputs and untrusted_dom_context MUST be passed\n   in a separate user-role JSON envelope, isolated from the server\n   system instruction defined in .cproc.\n\n\n\n\n\nBeartell A-HTML WG            Experimental                     [Page 13]\n\f\nRFC 0001               Agentic HTML (A-HTML) v0.3          December 2026\n\n\n8.3.  Cryptographic HITL Approval Binding (HMAC-SHA256)\n\n   To prevent Time-of-Check to Time-of-Use (TOCTOU) tampering, forged\n   approvals, and Cross-Site Request Forgery (CSRF) against the HITL\n   endpoint, Layer 3 MUST bind each pending approval cryptographically:\n\n   1. Canonicalization & Digest:\n      Arguments are serialized via canonicalJson(args) with keys sorted\n      lexicographically, then hashed with SHA-256 to produce\n      args_sha256.\n\n   2. HMAC-SHA256 Token Generation:\n      The Gateway computes approval_token using Node crypto.createHmac\n      over the pipe-delimited tuple:\n\n         tx_id | call_id | tool_name | args_sha256 | actor | expires_at\n\n      using APPROVAL_HMAC_SECRET (or an ephemeral 32-byte CSPRNG secret\n      generated at startup if unset).\n\n   3. Client Handling:\n      The browser runtime MUST hold approval_token exclusively in\n      volatile JavaScript closure memory and MUST NOT persist it in\n      DOM attributes, cookies, or localStorage.\n\n   4. Verification at /cproc/tx/{tx_id}/decision:\n      The Gateway MUST verify: (a) Same-Origin match on HTTP Origin\n      header (rejecting mismatches with 403); (b) non-expired\n      expires_at; (c) matching SSO actor identity; and (d) constant-\n      time signature comparison via crypto.timingSafeEqual.\n\n8.4.  SSRF Allowlist, Session Isolation, and Audit Trail\n\n   - SSRF Protection:  Both transport=\"http\" (tool-executor.mjs) and\n     transport=\"mcp\" (mcp-client.mjs) MUST validate resolved tool URLs\n     against TOOL_ALLOWED_ORIGINS before issuing outbound requests.\n   - Actor Propagation:  Authenticated SSO actor and approver\n     identities are forwarded via X-AHTML-Actor and X-AHTML-Approved-By\n     headers to downstream ERP/SIEM systems.\n   - Immutable Audit Trail:  Every completed transaction appends a\n     serialized JSONL record to logs/audit.jsonl (and optionally fires\n     a non-blocking SIEM/OpenTelemetry webhook via AUDIT_WEBHOOK_URL)\n     containing tx_id, procedure, outcome, actor, approved_by,\n     approval_verified, args_sha256, dlp_redactions, and latency_ms.\n\n\n\n\n\n\n\n\n\n\nBeartell A-HTML WG            Experimental                     [Page 14]\n\f\nRFC 0001               Agentic HTML (A-HTML) v0.3          December 2026\n\n\n9.  Reference Implementation and Verified Benchmarks\n\n   The Beartell reference implementation (ahtml-stack, v0.3) runs on\n   Node.js 20+ (tested on Node v26.8.1, Apple M4, darwin/arm64) with\n   zero external dependencies (dependencies: {}, devDependencies: {}),\n   SQLite WAL persistence (node:sqlite), 9 vertical demos (13 .cproc\n   contracts), and 45/45 passing unit/integration tests (~574 ms).\n   Live local inference was verified on llama.cpp with both\n   LFM3-Omni-2B-GGUF and gemma-4-E4B-it-GGUF (Vision) without modifying\n   a single line of HTML or client JS.\n\n   Reproducible 8-Metric Comparison (same 5-feature Invoice HITL screen\n   against minimal React 19 + Vite 6 + Express 5, 100 runs, 0 ms Mock\n   LLM; command: node benchmarks/compare.mjs):\n\n   Metric                     A-HTML (v0.3)       React+Vite+Express\n   -------------------------  ------------------  ---------------------\n   App Code (LoC)             157 (0 client JS)   525 (246c + 279s)\n   npm Dependencies           0 packages          5 direct / 178 total\n   node_modules Footprint     0.00 MB (0 files)   47.34 MB (2,813 f)\n   Browser JS Payload         12.21 KB / 3.79 gz  223.12 KB / 69.48 gz\n   Cold Build Time            0 ms (no bundler)   531 ms (vite build)\n   Air-Gap .tar.gz Archive    50.0 KB             10.61 MB (217x)\n   Streaming TTFS (p50/p95)   3.42 / 5.26 ms      3.52 / 4.83 ms\n   HITL->DB Commit (p50/p95)  9.58 / 11.70 ms (*) 7.67 / 9.32 ms\n\n   (*) A-HTML HITL includes DLP + Schema Check + HMAC-SHA256 + SSRF +\n       X-Idempotency-Key + VERIFY (~1.9 ms overhead; \u003c1% of LLM time).\n\n10.  Ecosystem Positioning\n\n   - WebMCP (W3C WebML CG):  Exposes websites as tools to external\n     agents.  A-HTML operates in the complementary direction: embedding\n     governed agents inside existing enterprise web pages.\n   - MCP / MCP Apps:  MCP connects Layer 3 to backend tools; MCP Apps\n     pull users into chat iframes.  A-HTML keeps users inside their\n     native SAP, EHR, CRM, or SOC screens.\n   - A2UI / AG-UI:  Require React/Angular/Flutter SPA SDKs.  A-HTML is\n     the \"HTMX of the Agentic Web\" -- zero framework, pure HTML5.\n   - BearHive x Poleposition x A-HTML:  Beartell BearHive governs\n     air-gapped Layer 1 models; MCP bridges SAP/SIEM/Poleposition;\n     A-HTML delivers the zero-dependency Layer 4 enterprise UI.\n\n11.  IANA and HTTP Header Considerations\n\n   This memo makes no formal IANA registry requests.  Experimental\n   deployments utilize the following HTTP headers and URI scheme:\n     - X-Idempotency-Key   (write tool deduplication: tx_id:call_id)\n     - X-AHTML-Actor       (authenticated SSO initiating principal)\n     - X-AHTML-Approved-By (authenticated SSO HITL approving principal)\n     - agent:#{id}         (HTML \u003cform action> internal target scheme)\n\n\n\nBeartell A-HTML WG            Experimental                     [Page 15]\n\f\nRFC 0001               Agentic HTML (A-HTML) v0.3          December 2026\n\n\n12.  References\n\n12.1.  Normative References\n\n   [RFC2119]  Bradner, S., \"Key words for use in RFCs to Indicate\n              Requirement Levels\", BCP 14, RFC 2119, March 1997.\n   [RFC5234]  Crocker, D. & P. Overell, \"Augmented BNF (ABNF)\",\n              STD 68, RFC 5234, January 2008.\n   [RFC9110]  Fielding, R., Nottingham, M., & J. Reschke, \"HTTP\n              Semantics\", STD 97, RFC 9110, June 2022.\n   [HTML]     WHATWG, \"HTML Living Standard\" (\u003ctemplate>, \u003coutput>,\n              \u003cdialog>, Server-Sent Events), 2026.\n\n12.2.  Informative References\n\n   [MCP]      Model Context Protocol (Streamable HTTP / JSON-RPC 2.0).\n   [IEC62443] ISA/IEC 62443, \"Industrial Automation & Control Systems\".\n   [BEARTELL] Beartell BearHive & Poleposition Air-Gap Architecture,\n              https://www.beartell.com, 2026.\n\nAppendix A.  Complete End-to-End Wire Trace (HITL Write + Commit)\n\n   C->S: POST /cproc/sap-bakim HTTP/1.1  (Accept: text/event-stream)\n         {\"tx_id\":\"tx_a1c4\",\"inputs\":{\"soru\":\"P-204 IW31 ac\"},\n          \"context\":{\"#ekipman\":[[\"ID\",\"Durum\"],[\"P-204\",\"Ariza\"]]},\n          \"templates\":[\"ozet-karti\"]}\n\n   S->C: event: state\n         data: {\"tx_id\":\"tx_a1c4\",\"state\":\"thinking\"}\n\n   S->C: event: approval-required\n         data: {\"tx_id\":\"tx_a1c4\",\"call_id\":\"c_0\",\n                \"tool\":\"sap_iw31_create_order\",\n                \"args\":{\"ekipman\":\"P-204\",\"oncelik\":\"Yuksek\"},\n                \"args_sha256\":\"7c91...e4b2\",\n                \"approval_token\":\"9f3a...81c0\",\"expires_at\":1797092160}\n\n   C->S: POST /cproc/tx/tx_a1c4/decision HTTP/1.1\n         {\"call_id\":\"c_0\",\"decision\":\"approve\",\n          \"approval_token\":\"9f3a...81c0\"}\n\n   S->C: event: slot-delta\n         data: {\"tx_id\":\"tx_a1c4\",\"template\":\"ozet-karti\",\n                \"slot\":\"baslik\",\"chunk\":\"IW31 Is Emri Olusturuldu\"}\n\n   S->C: event: commit\n         data: {\"tx_id\":\"tx_a1c4\",\"confidence\":\"high\",\"mutated\":true}\n\nAuthor's Address\n\n   Beartell A-HTML Working Group -- Beartell\n   Web: https://www.beartell.com\n\n\nBeartell A-HTML WG            Experimental                     [Page 16]\n";
+
+    // Görünüm geçişi
+    const viewWeb = document.getElementById('viewWeb');
+    const viewRfc = document.getElementById('viewRfc');
+    const btnWeb = document.getElementById('btnWeb');
+    const btnRfc = document.getElementById('btnRfc');
+
+    function setMode(mode) {
+      const isRfc = mode === 'rfc';
+      viewWeb.classList.toggle('hidden', isRfc);
+      viewRfc.classList.toggle('hidden', !isRfc);
+      btnWeb.setAttribute('aria-pressed', String(!isRfc));
+      btnRfc.setAttribute('aria-pressed', String(isRfc));
+      if (isRfc) renderRfcOnce();
+    }
+    btnWeb.addEventListener('click', () => setMode('web'));
+    btnRfc.addEventListener('click', () => setMode('rfc'));
+
+    // Protokol sekmeleri
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.setAttribute('aria-selected', 'false'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+        btn.setAttribute('aria-selected', 'true');
+        document.getElementById(btn.dataset.tab).classList.remove('hidden');
+      });
+    });
+
+    // 16 Sayfalık RFC Okuyucu (textContent + güvenli DOM düğümleri, sıfır innerHTML)
+    let rfcRendered = false;
+    function renderRfcOnce() {
+      if (rfcRendered) return;
+      rfcRendered = true;
+
+      const pages = RFC_RAW.replace(/\n$/, '').split('\n\f\n');
+      const nav = document.getElementById('pageNav');
+      const container = document.getElementById('rfcPaginated');
+      const rawBox = document.getElementById('rfcRawBox');
+      rawBox.textContent = RFC_RAW;
+
+      pages.forEach((pageText, idx) => {
+        const pNum = idx + 1;
+        const a = document.createElement('a');
+        a.href = '#rfc-page-' + pNum;
+        a.textContent = 'P' + pNum;
+        nav.appendChild(a);
+
+        const pre = document.createElement('pre');
+        pre.className = 'rfc-sheet';
+        pre.id = 'rfc-page-' + pNum;
+
+        if (pNum === 2) {
+          // 2. sayfa İçindekiler satırlarını tıklanabilir yap (DOM API ile)
+          const lines = pageText.split('\n');
+          lines.forEach((line, li) => {
+            const m = line.match(/^(.*\.\.\.\s+)(\d{1,2})$/);
+            if (m) {
+              const link = document.createElement('a');
+              link.className = 'toc-jump';
+              link.href = '#rfc-page-' + Number(m[2]);
+              link.textContent = line;
+              pre.appendChild(link);
+            } else {
+              pre.appendChild(document.createTextNode(line));
+            }
+            if (li < lines.length - 1) pre.appendChild(document.createTextNode('\n'));
+          });
+        } else {
+          pre.textContent = pageText;
+        }
+        container.appendChild(pre);
+      });
+    }
+
+    let rawMode = false;
+    const btnToggleRaw = document.getElementById('btnToggleRaw');
+    btnToggleRaw.addEventListener('click', () => {
+      rawMode = !rawMode;
+      document.getElementById('rfcPaginated').classList.toggle('hidden', rawMode);
+      document.getElementById('pageNav').classList.toggle('hidden', rawMode);
+      document.getElementById('rfcRawBox').classList.toggle('hidden', !rawMode);
+      btnToggleRaw.textContent = rawMode ? 'Sayfa Kartları (16)' : 'Ham Sürekli Metin';
+    });
+
+    document.getElementById('btnCopyRfc').addEventListener('click', async e => {
+      try {
+        await navigator.clipboard.writeText(RFC_RAW);
+        e.target.textContent = 'Kopyalandı';
+        setTimeout(() => (e.target.textContent = 'Kopyala'), 1500);
+      } catch {
+        e.target.textContent = 'Kopyalanamadı';
+      }
+    });
+
+    document.getElementById('btnDownloadRfc').addEventListener('click', () => {
+      const blob = new Blob([RFC_RAW], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'RFC-0001.txt';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    if (window.location.hash.startsWith('#rfc')) setMode('rfc');
+  </script>
+</body>
+</html>

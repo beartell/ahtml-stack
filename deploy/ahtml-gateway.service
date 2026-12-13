@@ -1,0 +1,38 @@
+[Unit]
+Description=A-HTML Cognitive Transaction Gateway (RFC-0001 v0.4 — Zero-Dependency)
+Documentation=file:///opt/ahtml-stack/docs/RFC-0001.txt
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ahtml
+Group=ahtml
+WorkingDirectory=/opt/ahtml-stack
+EnvironmentFile=/opt/ahtml-stack/.env
+ExecStart=/usr/bin/node /opt/ahtml-stack/src/gateway.mjs
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=15
+
+# Süreç ve Dosya Sistemi Sertleştirme (Kritik Altyapı / Air-Gap)
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+LockPersonality=true
+RestrictRealtime=true
+RestrictNamespaces=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+SystemCallArchitectures=native
+UMask=0027
+
+# Yalnızca SQLite WAL ve JSONL denetim izi dizinlerine yazma izni
+ReadWritePaths=/opt/ahtml-stack/data /opt/ahtml-stack/logs
+
+[Install]
+WantedBy=multi-user.target

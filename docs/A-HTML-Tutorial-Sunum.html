@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A-HTML (RFC-0001 v0.3) — Geliştirici Tutorial Sunumu</title>
+  <style>
+    @page {
+      size: 1280px 720px;
+      margin: 0;
+    }
+
+    :root {
+      --bg: #0b1120;
+      --bg2: #111c34;
+      --panel: #15223b;
+      --border: #2a3d5e;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+      --purple: #a78bfa;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #020617;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    }
+
+    /* Ekran Modu: Tek Slayt Odaklı */
+    .deck {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .slide {
+      width: 1280px;
+      height: 720px;
+      background: radial-gradient(circle at 88% 12%, #172a52 0%, var(--bg) 56%);
+      padding: 50px 62px 54px;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid #1e293b;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+    }
+
+    .slide.active {
+      display: flex;
+    }
+
+    .slide-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .kicker {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      padding: 5px 13px;
+      border-radius: 999px;
+    }
+    .kicker.warn { color: var(--warn); background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.4); }
+    .kicker.ok { color: var(--ok); background: rgba(34, 197, 94, 0.14); border-color: rgba(34, 197, 94, 0.4); }
+    .kicker.purple { color: var(--purple); background: rgba(167, 139, 250, 0.14); border-color: rgba(167, 139, 250, 0.4); }
+
+    .slide-num {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    h1 {
+      margin: 0 0 14px;
+      font-size: 46px;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+    h2 {
+      margin: 0 0 16px;
+      font-size: 32px;
+      line-height: 1.2;
+      letter-spacing: -0.015em;
+    }
+    h3 {
+      margin: 0 0 8px;
+      font-size: 18px;
+      color: var(--text);
+    }
+    p {
+      margin: 0 0 10px;
+      font-size: 18px;
+      color: #cbd5e1;
+      line-height: 1.48;
+    }
+
+    .body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .cover-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 18px;
+    }
+    .cover-sub {
+      font-size: 21px;
+      color: #cbd5e1;
+      max-width: 960px;
+      line-height: 1.45;
+    }
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .pill {
+      padding: 7px 14px;
+      border-radius: 8px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      font-size: 14px;
+      color: #e2e8f0;
+      font-weight: 600;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: stretch; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+
+    .box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 22px;
+    }
+    .box.accent { border-left: 5px solid var(--accent); }
+    .box.warn { border-left: 5px solid var(--warn); }
+    .box.ok { border-left: 5px solid var(--ok); }
+    .box.purple { border-left: 5px solid var(--purple); }
+    .box.err { border-left: 5px solid var(--err); }
+
+    .box p, .box li { font-size: 15.5px; color: #cbd5e1; line-height: 1.45; }
+    .box ul { margin: 8px 0 0; padding-left: 18px; }
+    .box li { margin-bottom: 6px; }
+
+    .layer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-left: 6px solid var(--accent);
+      border-radius: 10px;
+      padding: 15px 22px;
+      margin-bottom: 12px;
+    }
+    .layer.l3 { border-left-color: var(--purple); }
+    .layer.l2 { border-left-color: var(--warn); }
+    .layer.l1 { border-left-color: var(--ok); }
+    .layer-title { font-size: 18px; font-weight: 700; color: var(--text); min-width: 310px; }
+    .layer-desc { font-size: 15px; color: #cbd5e1; flex: 1; }
+
+    pre {
+      margin: 0;
+      padding: 16px 18px;
+      border-radius: 10px;
+      background: #070d19;
+      border: 1px solid #243554;
+      color: #e2e8f0;
+      font-family: "SF Mono", Menlo, Consolas, monospace;
+      font-size: 13.4px;
+      line-height: 1.44;
+      white-space: pre-wrap;
+      overflow: hidden;
+    }
+    .kw { color: #38bdf8; font-weight: 600; }
+    .str { color: #86efac; }
+    .cmt { color: #64748b; font-style: italic; }
+    .tag { color: #f472b6; }
+    .attr { color: #fde047; }
+
+    code {
+      font-family: "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.88em;
+      background: rgba(56, 189, 248, 0.12);
+      color: #7dd3fc;
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14.5px;
+      background: var(--panel);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    th, td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #0e182c;
+      color: #94a3b8;
+      font-size: 12.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    td { color: #e2e8f0; }
+
+    .stat {
+      text-align: center;
+      padding: 18px 14px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .stat-val {
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1.1;
+      margin-bottom: 6px;
+    }
+    .stat-val.ok { color: var(--ok); }
+    .stat-val.warn { color: var(--warn); }
+    .stat-val.purple { color: var(--purple); }
+    .stat-lbl { font-size: 13.5px; color: var(--muted); }
+
+    .flow-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 11px 18px;
+    }
+    .flow-step {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--accent);
+      border-radius: 10px;
+      padding: 11px 14px;
+    }
+    .flow-step.hitl { border-left-color: var(--warn); background: rgba(245, 158, 11, 0.08); }
+    .flow-step.mcp { border-left-color: var(--purple); background: rgba(167, 139, 250, 0.1); }
+    .flow-step.ok { border-left-color: var(--ok); background: rgba(34, 197, 94, 0.07); }
+    .flow-badge {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.2);
+      color: var(--accent);
+      font-weight: 800;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .flow-step.hitl .flow-badge { background: rgba(245, 158, 11, 0.22); color: var(--warn); }
+    .flow-step.mcp .flow-badge { background: rgba(167, 139, 250, 0.24); color: var(--purple); }
+    .flow-step.ok .flow-badge { background: rgba(34, 197, 94, 0.22); color: var(--ok); }
+    .flow-step > div > strong { display: block; font-size: 14.5px; color: var(--text); margin-bottom: 2px; }
+    .flow-step > div > span { display: block; font-size: 13px; color: #cbd5e1; line-height: 1.42; }
+
+    .slide-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 12px;
+      border-top: 1px solid rgba(148, 163, 184, 0.18);
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    /* Etkileşimli Alt Kontrol Çubuğu (Yazdırmada Gizlenir) */
+    .hud {
+      position: fixed;
+      bottom: 14px;
+      right: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 10px;
+      z-index: 50;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .hud button {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 10px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .hud button:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* PDF / Baskı Modu: Tüm slaytlar 16:9 tek sayfa */
+    @media print {
+      html, body { background: var(--bg) !important; }
+      .deck {
+        display: block !important;
+        width: auto !important;
+        height: auto !important;
+        overflow: visible !important;
+      }
+      .slide {
+        display: flex !important;
+        width: 1280px !important;
+        height: 720px !important;
+        transform: none !important;
+        border: none !important;
+        box-shadow: none !important;
+        page-break-after: always !important;
+        break-after: page !important;
+      }
+      .slide:last-of-type {
+        page-break-after: auto !important;
+        break-after: auto !important;
+      }
+      .hud { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="deck" id="deck">
+
+    <!-- SLAYT 1: KAPAK -->
+    <section class="slide active">
+      <div class="slide-header">
+        <span class="kicker">RFC-0001 v0.3 · Geliştirici Sunumu &amp; Tutorial</span>
+        <span class="slide-num">01 / 13</span>
+      </div>
+      <div class="cover-body">
+        <h1>Agentic HTML (A-HTML)<br>5 Dakikada Güvenli Kurumsal Uygulama</h1>
+        <p class="cover-sub">
+          <strong>İnsan + Yapay Zeka Ortak Çalışma Ekranları</strong> (ERP/SAP, Sağlık, DevOps, Hukuk, CRM, Cyber Security) için sıfır bağımlılıklı, XSS-imkansız, native HITL onaylı web geliştirme rehberi.
+        </p>
+        <div class="pill-row">
+          <span class="pill">0 Harici npm Paketi</span>
+          <span class="pill">0 Satır İstemci Uygulama JS'i</span>
+          <span class="pill">D-V-C-R İşlem Bütünlüğü</span>
+          <span class="pill">Beartell BearHive Air-Gap Uyumlu</span>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>A-HTML &amp; Cognitive Web Stack · Referans Uygulama</span>
+        <span>Örnek Uygulama: Satın Alma Teklif Onay Masası (teklif-onay)</span>
+      </div>
+    </section>
+
+    <!-- SLAYT 2: PROBLEM VE KATEGORİ -->
+    <section class="slide">
+      <div class="slide-header">
+        <span class="kicker">Neden A-HTML?</span>
+        <span class="slide-num">02 / 13</span>
+      </div>
+      <div class="body">
+        <h2>1990'larda <code>&lt;form&gt;</code>, 2026'da <code>&lt;agent&gt;</code></h2>
+        <div class="grid-2" style="margin-top:8px;">
+          <div class="box err">
+            <h3>Klasik LLM + SPA Yaklaşımının Yükü</h3>
+            <ul>
+              <li>Her yeni ekran için yüzlerce satır React/SSE/JSON ayrıştırma ve modal kodu tekrar yazılır.</li>
+              <li>Güvenlik <strong>prompt'a bırakılır</strong>: injection ile XSS veya KVKK/gizli veri sızıntısı riski oluşur.</li>
+              <li>Mevcut legacy portallara (SAP, PHP, Java, .NET) eklemek yüksek maliyetlidir.</li>
+              <li>Model veya SDK değiştiğinde ön yüz kırılır.</li>
+            </ul>
+          </div>
+          <div class="box ok">
+            <h3>A-HTML: İnsan + Yapay Zeka Ortak Çalışma Ekranı</h3>
+            <ul>
+              <li>Yalnızca <strong>6 standart HTML öğesi</strong> + 9 KB tek <code>ahtml.js</code> mikro-runtime.</li>
+              <li><strong>XSS yapısal olarak imkansız</strong>: model yalnızca <code>&lt;template&gt;</code> slotlarına <code>textContent</code> yazar.</li>
+              <li><strong><code>data-agent-ignore</code></strong> ile TC, bütçe, PLC IP, API anahtarı tarayıcıdan hiç çıkmaz.</li>
+              <li>Yazma aksiyonları zorunlu native <code>&lt;dialog&gt;</code> insan onayından geçer.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Stokastik Çekirdek, Deterministik Kabuk</span>
+        <span>RFC-0001 Tasarım Aksiyomları</span>
+      </div>
+    </section>
+
+    <!-- SLAYT 3: 4 KATMANLI MİMARİ -->
+    <section class="slide">
+      <div class="slide-header">
+        <span class="kicker purple">Mimari Genel Bakış</span>
+        <span class="slide-num">03 / 13</span>
+      </div>
+      <div class="body">
+        <h2>4 Katmanlı Cognitive Web Stack (Air-Gap Hazır)</h2>
+        <div class="layer">
+          <div class="layer-title">Katman 4 · A-HTML Yüzeyi</div>
+          <div class="layer-desc">Deklaratif HTML/CSS (<code>&lt;agent&gt;</code>, <code>&lt;tool&gt;</code>, <code>&lt;template&gt;</code>, <code>&lt;dialog&gt;</code>, <code>trigger="idle"</code>) · Sıfır uygulama JS'i · <code>data-agent-ignore</code></div>
+        </div>
+        <div class="layer l3">
+          <div class="layer-title">Katman 3 · D-V-C-R Gateway</div>
+          <div class="layer-desc">HTTP/SSE akışı · Artımlı slot ayrıştırıcı · <code>VERIFY</code> kısıt denetimi · SSRF beyaz listesi · Commit-only <code>memory="session"</code> · <code>audit.jsonl</code></div>
+        </div>
+        <div class="layer l2">
+          <div class="layer-title">Katman 2 · .cproc Sözleşmeleri</div>
+          <div class="layer-desc">Versiyonlu TOML dosyaları (<code>cprocs/*.cproc</code>) · Prompt, şablon ve araç sınırları HTML'den ayrı · <code>fs.watch</code> sıcak yükleme</div>
+        </div>
+        <div class="layer l1">
+          <div class="layer-title">Katman 1 · Yerel Inference / BearHive</div>
+          <div class="layer-desc"><code>Beartell BearHive</code> (kapalı ağ model yönetişimi), yerel <code>llama.cpp</code> (Gemma 4 / Vision) veya OpenAI-uyumlu uç nokta</div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Beartell BearHive &amp; Poleposition ile %100 Kapalı Ağ (Air-Gap) Uyumlu</span>
+        <span>Tek .env satırıyla model değişimi</span>
+      </div>
+    </section>
+
+    <!-- SLAYT 4: 4 ADIMDA GELİŞTİRME AKIŞI -->
+    <section class="slide">
+      <div class="slide-header">
+        <span class="kicker">Tutorial Yol Haritası</span>
+        <span class="slide-num">04 / 13</span>
+      </div>
+      <div class="body">
+        <h2>Yeni Uygulama Geliştirme: 4 Net Adım</h2>
+        <p style="margin-bottom:20px;">Örnek: <strong>Satın Alma Teklif Değerlendirme Masası (<code>teklif-onay</code>)</strong> — Hedef bütçe gizli, teklif onayı HITL korumalı.</p>
+        <div class="grid-4">
+          <div class="box accent">
+            <h3>1. Sözleşme</h3>
+            <p><code>cprocs/teklif-onay.cproc</code> dosyasını oluştur. Sunucu yeniden başlamadan hot-reload ile yüklenir.</p>
+          </div>
+          <div class="box purple">
+            <h3>2. Domain API</h3>
+            <p>Mevcut ERP/REST uç noktasını (<code>POST /internal/procurement/decision</code>) araca bağla.</p>
+          </div>
+          <div class="box ok">
+            <h3>3. Saf HTML</h3>
+            <p><code>ahtml.js</code> + 6 deklaratif etiket + <code>data-agent-ignore</code> ile ekranı yaz (0 satır app JS).</p>
+          </div>
+          <div class="box warn">
+            <h3>4. Test &amp; Audit</h3>
+            <p><code>npm test</code>, <code>GET /health</code> ve <code>GET /audit</code> ile gizlilik, onay ve rollback'i doğrula.</p>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Mevcut PHP, Java, .NET, SAP veya saf HTML sayfalarına 5 dakikada takılır</span>
+        <span>docs/TUTORIAL.md</span>
+      </div>
+    </section>
+
+    <!-- SLAYT 5: ADIM 1 (.CPROC) -->
+    <section class="slide">
+      <div class="slide-header">
+        <span class="kicker warn">Adım 1 · Sözleşme Katmanı</span>
+        <span class="slide-num">05 / 13</span>
+      </div>
+      <div class="body">
+        <h2><code>cprocs/teklif-onay.cproc</code> (TOML Hot-Reload)</h2>
+        <div class="grid-2">
+          <pre><span class="kw">[procedure]</span>
+id = <span class="str">"teklif-onay"</span>
+version = <span class="str">"0.1"</span>
+
+<span class="kw">[model]</span>
+temperature = 0.1
+max_tokens = 2048
+timeout_ms = 45000
+max_tool_hops = 3
+
+<span class="kw">[contract]</span>
+allowed_templates = [<span class="str">"oneri-karti"</span>, <span class="str">"risk-uyari"</span>]
+slots = { baslik = <span class="str">"string(max=120)"</span>,
+          icerik = <span class="str">"string"</span>,
+          kaynak = <span class="str">"string(max=120)"</span> }
+
+<span class="kw">[[tools]]</span>
+name = <span class="str">"teklif_karar_ver"</span>
+endpoint = <span class="str">"/internal/procurement/decision"</span>
+method = <span class="str">"POST"</span>
+effect = <span class="str">"write"</span>
+params = { teklif_id = <span class="str">"string"</span>, karar = <span class="str">"string"</span> }</pre>
+          <div style="display:flex; flex-direction:column; gap:14px;">
+            <div class="box accent">
+              <h3>Neden HTML'de Değil?</h3>
+              <p>Sistem yönergeleri, model adları, <code>temperature</code> ve iç araç URL'leri asla tarayıcıya gitmez; BearHive yönetişimi altında sunucuda versiyonlanır.</p>
+            </div>
+            <div class="box ok">
+              <h3>Güvenli Sıcak Yenileme (Hot-Reload)</h3>
+              <p><code>cprocs/</code> altındaki dosya kaydedildiği anda 60 ms içinde aktif olur. Hatalı sözdizimi kaydedilirse <strong>önceki geçerli sürüm korunur</strong>.</p>
+            </div>
+            <div class="box warn">
+              <h3>Deterministik VERIFY Sınırları</h3>
+              <p><code>string(max=120)</code> veya izinsiz şablon ihlalinde gateway <code>commit</code> göndermez, işlemi <code>rollback</code> ile kapatır.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Sıfır bağımlılıklı TOML ayrıştırıcı (src/cproc-loader.mjs)</span>
+        <span>~47.000–67.000 parse/sn</span>
+      </div>
+    </section>
+
+    <!-- SLAYT 6: ADIM 2 (DOMAIN HTTP API) -->
+    <section class="slide">
+      <div class="slide-header">
+        <span class="kicker purple">Adım 2 · Yetkili Domain Uç Noktası</span>
+        <span class="slide-num">06 / 13</span>
+      </div>
+      <div class="body">
+        <h2>Ham Text2SQL Yok — Yetkili HTTP Uç Noktaları Var</h2>
+        <div class="grid-2" style="margin-top:8px;">
+          <div class="box accent">
+            <h3>Domain REST / SAP OData Bağlantısı</h3>
+            <p>Model veritabanına serbest SQL yazmaz; yalnızca <code>.cproc</code> içinde tanımlı, şeması belli iç HTTP API'lerini çağırır:</p>
+            <ul>
+              <li><strong><code>effect="read"</code> (GET):</strong> Onaysız çalışır (ör. stok, ekipman geçmişi, SIEM olayı okuma).</li>
+              <li><strong><code>effect="write"</code> (POST/PUT):</strong> Mutlaka insan onayı sonrası çalışır.</li>
+              <li><strong>SSRF Beyaz Listesi:</strong> Varsayılan <code>same-origin</code> + <code>TOOL_ALLOWED_ORIGINS</code> dışına ağ çağrısı çıkmaz.</li>
+            </ul>
+          </div>
+          <div class="box ok">
+            <h3>F5 Basmadan Canlı Tablo Yenileme</h3>
+            <p>Yazma aracı <code>POST /internal/procurement/decision</code> ile kaydı güncelleyip <code>commit</code> olduğunda:</p>
+            <ul>
+              <li>Gateway SSE ile <code>commit { mutated: true }</code> gönderir.</li>
+              <li><code>ahtml.js</code> sunucudan güncel SSR HTML'i çeker.</li>
+              <li><code>DOMParser</code> + <code>replaceChildren</code> ile tablo <strong>anında ve <code>innerHTML</code> olmadan</strong> yenilenir.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>src/tool-executor.mjs · SSRF &amp; Zaman Aşımı Korumalı</span>
+        <span>Mevcut SAP / ERP / CRM API'leriyle doğrudan uyumlu</span>
+      </div>
+    </section>
+
+    <!-- SLAYT 7: ADIM 3 (DEKLARATİF HTML) -->
+    <section class="slide">
+      <div class="slide-header">
+        <span class="kicker ok">Adım 3 · Deklaratif HTML Yüzeyi</span>
+        <span class="slide-num">07 / 13</span>
+      </div>
+      <div class="body">
+        <h2>6 Standart HTML Öğesi · 0 Satır Uygulama JS'i</h2>
+        <pre style="font-size:12.6px; line-height:1.42;"><span class="cmt">&lt;!-- 1. Ajan &amp; Araç Beyanı --&gt;</span>
+<span class="tag">&lt;agent</span> <span class="attr">id</span>=<span class="str">"satinalma-ajani"</span> <span class="attr">src</span>=<span class="str">"/cproc/teklif-onay"</span> <span class="attr">memory</span>=<span class="str">"session"</span>
+       <span class="attr">context</span>=<span class="str">"#teklif-tablosu"</span> <span class="attr">allow-templates</span>=<span class="str">"#oneri-karti, #risk-uyari"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;tool</span> <span class="attr">name</span>=<span class="str">"teklif_karar_ver"</span> <span class="attr">effect</span>=<span class="str">"write"</span> <span class="attr">require-approval</span>=<span class="str">"#onay-penceresi"</span><span class="tag">&gt;&lt;/tool&gt;</span>
+<span class="tag">&lt;/agent&gt;</span>
+<span class="tag">&lt;script</span> <span class="attr">type</span>=<span class="str">"module"</span> <span class="attr">src</span>=<span class="str">"/ahtml.js"</span><span class="tag">&gt;&lt;/script&gt;</span>
+
+<span class="cmt">&lt;!-- 2. Gizlilik Duvarı: data-agent-ignore tarayıcıdan hiç dışarı çıkmaz --&gt;</span>
+<span class="tag">&lt;td</span> <span class="attr">data-agent-ignore</span><span class="tag">&gt;</span>TAVAN-BÜTÇE: 450.000 TL<span class="tag">&lt;/td&gt;</span>
+
+<span class="cmt">&lt;!-- 3. Niyet Formu (veya formsuz trigger="idle(1000ms)" reaktif output) --&gt;</span>
+<span class="tag">&lt;form</span> <span class="attr">action</span>=<span class="str">"agent:#satinalma-ajani"</span> <span class="attr">target</span>=<span class="str">"#sonuc"</span> <span class="attr">swap</span>=<span class="str">"append"</span> <span class="attr">stream</span><span class="tag">&gt;</span>...<span class="tag">&lt;/form&gt;</span>
+
+<span class="cmt">&lt;!-- 4. XSS-İmkansız Şablonlar (yalnızca textContent) &amp; Native HITL Dialog --&gt;</span>
+<span class="tag">&lt;template</span> <span class="attr">id</span>=<span class="str">"risk-uyari"</span><span class="tag">&gt;&lt;article</span> <span class="attr">class</span>=<span class="str">"card card-warn"</span><span class="tag">&gt;&lt;h3</span> <span class="attr">slot</span>=<span class="str">"baslik"</span><span class="tag">&gt;&lt;/h3&gt;&lt;p</span> <span class="attr">slot</span>=<span class="str">"icerik"</span><span class="tag">&gt;&lt;/p&gt;&lt;/article&gt;&lt;/template&gt;</span>
+<span class="tag">&lt;dialog</span> <span class="attr">id</span>=<span class="str">"onay-penceresi"</span> <span class="attr">role</span>=<span class="str">"agent-approval"</span><span class="tag">&gt;</span>...<span class="tag">&lt;/dialog&gt;</span></pre>
+      </div>
+      <div class="slide-footer">
+        <span>Aynı 9 KB ahtml.js dosyası 9 farklı sektör demosunun tamamını çalıştırır</span>
+        <span>Standart Web API'leri · Sıfır Framework</span>
+      </div>
+    </section>
+
+    <!-- SLAYT 8: 7 ADIMLIK UÇTAN UCA AKIŞ (A-HTML vs MCP) -->
+    <section class="slide">
+      <div class="slide-header">
+        <span class="kicker purple">Uçtan Uca Akış · A-HTML vs. MCP Nerede?</span>
+        <span class="slide-num">08 / 13</span>
+      </div>
+      <div class="body">
+        <h2 style="margin-bottom:12px;">"109 numaralı fatura ödendi." Deyince 7 Adımda Ne Olur?</h2>
+        <div class="flow-list">
+          <div class="flow-step">
+            <div class="flow-badge">1</div>
+            <div>
+              <strong>Tarayıcı (<code>ahtml.js</code>) — Ön Kapı</strong>
+              <span>Tabloyu okur, <code>data-agent-ignore</code> sütunlarını SİLER; Gateway'e <code>POST /cproc/...</code> yollar.</span>
+            </div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-badge">2</div>
+            <div>
+              <strong>Gateway → LLM (Gemma 4 / BearHive)</strong>
+              <span><code>.cproc</code> kurallarını, izinli şablonları ve araç tanımlarını tabloyla birlikte modele gönderir.</span>
+            </div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-badge">3</div>
+            <div>
+              <strong>LLM Kararı — Tool Call Üretir</strong>
+              <span>Model cevap yazmak yerine <code>kayit_guncelle({ id: "109", status: "Ödendi" })</code> çağrısı ister.</span>
+            </div>
+          </div>
+          <div class="flow-step hitl">
+            <div class="flow-badge">4</div>
+            <div>
+              <strong>Gateway DURUR (HITL Kapısı)</strong>
+              <span><code>effect = "write"</code> olduğu için aracı çalıştırmaz; tarayıcıya <code>approval-required</code> yollar.</span>
+            </div>
+          </div>
+          <div class="flow-step hitl">
+            <div class="flow-badge">5</div>
+            <div>
+              <strong>Tarayıcıda <code>&lt;dialog&gt;</code> — İnsan Kararı</strong>
+              <span><strong>Reddet</strong> → <code>ROLLBACK</code> (DB ve bellek değişmez). <strong>Onayla</strong> → <code>approve</code> + SSO <code>approved_by</code>.</span>
+            </div>
+          </div>
+          <div class="flow-step mcp">
+            <div class="flow-badge">6</div>
+            <div>
+              <strong>Arka Uç Yürütme ← MCP Sadece BURADA!</strong>
+              <span><code>transport="http"</code> → REST/SQLite · <code>transport="mcp"</code> → MCP <code>tools/call</code> (SAP/SIEM/SQLite).</span>
+            </div>
+          </div>
+        </div>
+        <div class="flow-step ok" style="margin-top:11px;">
+          <div class="flow-badge">7</div>
+          <div>
+            <strong>Güvenli Yanıt + F5'siz Canlı Tablo + Denetim İzi (<code>COMMIT</code>)</strong>
+            <span>Araç sonucu LLM'e döner → yalnızca izinli <code>&lt;template&gt;</code> slotlarına <code>textContent</code> akar → <code>VERIFY</code> geçer → <code>commit</code> ile tablo anında yenilenir ve <code>logs/audit.jsonl</code> / SIEM'e yazılır.</span>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Altın Kural: MCP yalnızca 6. adımdaki arka uç kablosudur; A-HTML 1–7 arasındaki tüm web + gizlilik + HITL mimarisidir.</span>
+        <span>HTTP REST &amp; MCP Streamable HTTP birlikte çalışır</span>
+      </div>
+    </section>
+
+    <!-- SLAYT 9: ADIM 4 (D-V-C-R, TEST VE AUDIT) -->
+    <section class="slide">
+      <div class="slide-header">
+        <span class="kicker">Adım 4 · İşlem Bütünlüğü &amp; Denetim</span>
+        <span class="slide-num">09 / 13</span>
+      </div>
+      <div class="body">
+        <h2>D-V-C-R Yaşam Döngüsü, Test ve Regülasyon</h2>
+        <div class="grid-2" style="margin-top:8px;">
+          <div class="box accent">
+            <h3>D-V-C-R: Draft → Verify → Commit / Rollback</h3>
+            <ul>
+              <li><strong>DRAFT:</strong> Token bazlı <code>slot-delta</code> akışı <code>[data-tx-draft]</code> içine yazılır.</li>
+              <li><strong>VERIFY:</strong> Şablon + slot sınırları + <code>effect="write"</code> için native <code>&lt;dialog&gt;</code> insan onayı.</li>
+              <li><strong>COMMIT:</strong> Taslak kalıcılaşır, <code>memory="session"</code> <strong>yalnızca burada</strong> kaydedilir.</li>
+              <li><strong>ROLLBACK:</strong> Reddedilen veya hatalı işlemde DOM geri alınır, oturum belleği kirlenmez.</li>
+            </ul>
+          </div>
+          <div class="box warn">
+            <h3>4 Altın Doğrulama &amp; Denetim İzi</h3>
+            <ul>
+              <li><strong><code>GET /health</code>:</strong> Yüklü prosedürler, aktif oturumlar ve audit sayısı.</li>
+              <li><strong><code>npm test</code>:</strong> 45/45 birim &amp; entegrasyon testi (DLP, HMAC HITL, 1-Hop Onarım, partial-commit, MCP, SQLite, SSO, hot-reload).</li>
+              <li><strong><code>GET /audit</code> (<code>logs/audit.jsonl</code>):</strong> Her <code>tx_id</code>, <code>approved_by</code>, <code>model_profile</code> ve araç kararı SIEM webhook'a aktarılır.</li>
+              <li><strong>Uyumluluk:</strong> KVKK · HIPAA · EU AI Act Madde 14 · IEC 62443.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Her karar izlenebilir, her hata geri alınabilir</span>
+        <span>src/verify.mjs · src/audit-log.mjs</span>
+      </div>
+    </section>
+
+    <!-- SLAYT 9: EKOSİSTEM KONUMLANDIRMASI -->
+    <section class="slide">
+      <div class="slide-header">
+        <span class="kicker purple">Ekosistem Konumlandırması</span>
+        <span class="slide-num">10 / 13</span>
+      </div>
+      <div class="body">
+        <h2>LangChain, MCP ve Text2SQL ile Farkımız</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Teknoloji</th>
+              <th>Çözdüğü Katman</th>
+              <th>A-HTML'in Farkı ve Avantajı</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>LangChain / LlamaIndex</strong></td>
+              <td>Backend AI orkestrasyon SDK'sı</td>
+              <td>A-HTML tarayıcı–ajan protokolüdür; ön yüzdeki tüm SSE/DOM/onay yapıştırıcı kodunu sıfırlar.</td>
+            </tr>
+            <tr>
+              <td><strong>MCP / MCP Apps</strong></td>
+              <td>Model ↔ Araç protokolü (arka kapı) &amp; sohbet içi <code>iframe</code></td>
+              <td>A-HTML ön kapıdır: kullanıcıyı sohbete çekmez, mevcut SAP/EHR/SOC sayfasına <code>iframe</code>'siz gömülür.</td>
+            </tr>
+            <tr>
+              <td><strong>Text2SQL</strong></td>
+              <td>Doğal dilden serbest SQL üretimi</td>
+              <td>Ham DB yerine yetkili HTTP uç noktaları + SSRF beyaz listesi + zorunlu HITL ile kurumsal güvenlik sağlar.</td>
+            </tr>
+            <tr>
+              <td><strong>Beartell BearHive</strong></td>
+              <td>On-Premise / Air-Gap Model Yönetişimi</td>
+              <td><strong>Doğal eşleşme:</strong> BearHive onaylı modelleri sunar, A-HTML bu modelleri kurumsal ekranlara güvenle bağlar.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="slide-footer">
+        <span>Rakip değil tamamlayıcı: BearHive (Katman 1) + MCP (Arka Uç) + A-HTML (Web Yüzeyi)</span>
+        <span>docs/W3C-EXPLAINER.md</span>
+      </div>
+    </section>
+
+    <!-- SLAYT 10: CANLI SHOWCASE VE ÖLÇÜMLER -->
+    <section class="slide">
+      <div class="slide-header">
+        <span class="kicker ok">Kanıtlanmış Referans Uygulama</span>
+        <span class="slide-num">11 / 13</span>
+      </div>
+      <div class="body">
+        <h2>9 Canlı Dikey Demo · Ölçülmüş Performans</h2>
+        <div class="grid-4" style="margin-bottom:18px;">
+          <div class="stat">
+            <div class="stat-val">0</div>
+            <div class="stat-lbl">Harici npm paketi &amp;<br>İstemci app JS satırı</div>
+          </div>
+          <div class="stat">
+            <div class="stat-val ok">~3.1 ms</div>
+            <div class="stat-lbl">Gateway SSE D-V-C-R<br>Protokol Yükü (p50)</div>
+          </div>
+          <div class="stat">
+            <div class="stat-val warn">~272K/sn</div>
+            <div class="stat-lbl">IncrementalSlotParser<br>Sözleşme Akış Hızı</div>
+          </div>
+          <div class="stat">
+            <div class="stat-val purple">45 / 45</div>
+            <div class="stat-lbl">Birim Testi (574 ms)<br>SQLite WAL · 13 .cproc</div>
+          </div>
+        </div>
+        <div class="box accent">
+          <h3>Tek Sunucuda Hazır Demo Showcase (<code>http://127.0.0.1:3000</code>)</h3>
+          <p>
+            <strong>Kritik Altyapı (TÜPRAŞ / SOCAR × BearHive):</strong> SAP PM/MM &amp; Poleposition Bakım (<code>IW31</code> + İSG) · Cyber Security OT/IT SOC (IEC 62443) ·
+            <strong>Diğer Sektörler:</strong> Finans · Sağlık (EHR) · DevOps (SRE) · Multimodal Vision (Gemma 4) · Hukuk · E-Ticaret (CRM) · Eğitim (Sokratik).
+          </p>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>LFM3-Omni-2B → Gemma 4 E4B geçişi HTML/JS'te tek satır değiştirmeden doğrulandı</span>
+        <span>npm start · npm test · npm run bench</span>
+      </div>
+    </section>
+
+    <!-- SLAYT 12: RFC-0001 v0.3 KURUMSAL GÜVENLİK KALKANI -->
+    <section class="slide">
+      <div class="slide-header">
+        <span class="kicker warn">RFC-0001 v0.3 · Kurumsal Güvenlik Kalkanı</span>
+        <span class="slide-num">12 / 13</span>
+      </div>
+      <div class="body">
+        <h2 style="margin-bottom:14px;">Üretim &amp; Kritik Altyapı İçin 4 Deterministik Sertleştirme Katmanı</h2>
+        <div class="grid-2" style="gap:16px;">
+          <div class="box warn">
+            <h3>1. <code>partial-commit</code> &amp; <code>X-Idempotency-Key</code></h3>
+            <ul>
+              <li>Her <code>effect="write"</code> HTTP ve MCP (<code>_meta.idempotencyKey</code>) çağrısı <code>tx_id:call_id</code> ile tekilleştirilir (1000 anahtar tamponu).</li>
+              <li>Yazma aracı dış sistemi güncelledikten sonra LLM/özet çökerse sahte <code>rollback</code> yerine <code>partial-commit</code> yayınlanır ve tablo SSR ile yenilenir.</li>
+            </ul>
+          </div>
+          <div class="box purple">
+            <h3>2. 5 Kurallı Sunucu DLP (<code>src/dlp.mjs</code>)</h3>
+            <ul>
+              <li>LLM mesajı oluşmadan önce özyinelemeli redaksiyon: <strong>TCKN</strong> (mod-10), <strong>Kredi Kartı</strong> (Luhn), <strong>IBAN</strong>, <strong>JWT/Bearer/API Secret</strong> ve OT <strong>Private IP</strong>.</li>
+              <li><code>logs/audit.jsonl</code> asla ham gizli değer saklamaz; yalnızca kural bazlı sayaç (<code>dlp_redactions</code>) yazar.</li>
+            </ul>
+          </div>
+          <div class="box accent">
+            <h3>3. Kriptografik HITL İmzası (HMAC-SHA256)</h3>
+            <ul>
+              <li><code>approval-required</code> olayı <code>approval_token</code> + <code>args_sha256</code> + <code>expires_at</code> taşır; <code>ahtml.js</code> token'ı DOM'a yazmaz, yalnız bellekte tutar.</li>
+              <li>Karar uç noktasında <code>Origin</code> same-origin + sabit zamanlı <code>timingSafeEqual</code> + SSO aktör doğrulaması (uyuşmazlıkta <code>403</code>).</li>
+            </ul>
+          </div>
+          <div class="box ok">
+            <h3>4. Araç Ön-Doğrulama + 1-Hop Otomatik Onarım</h3>
+            <ul>
+              <li><code>src/tool-validator.mjs</code> argümanları <code>&lt;dialog&gt;</code> açılmadan önce JSON Schema ile doğrular (<code>required</code>, <code>type</code>, <code>enum</code>, sınırlar).</li>
+              <li>Hatalı argümanda araç çalışmaz; <code>validation_errors</code> LLM'e geri beslenir. Tüm katmanlar <strong>45/45 birim testi (574 ms)</strong> ile doğrulanır.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Tam 16 Sayfalık Spesifikasyon: GET /spec · GET /RFC-0001.txt</span>
+        <span>0 Harici Bağımlılık · node:crypto · node:sqlite WAL</span>
+      </div>
+    </section>
+
+    <!-- SLAYT 13: APPLE M4 8 METRİKLİ BENCHMARK (A-HTML vs REACT) -->
+    <section class="slide">
+      <div class="slide-header">
+        <span class="kicker ok">Apple M4 · 8 Metrikli Tekrarlanabilir Benchmark</span>
+        <span class="slide-num">13 / 13</span>
+      </div>
+      <div class="body">
+        <h2 style="margin-bottom:12px;">A-HTML v0.3 vs. En Yalın React 19 + Vite 6 + Express 5</h2>
+        <div class="grid-4" style="margin-bottom:14px;">
+          <div class="stat">
+            <div class="stat-val ok">18.3x</div>
+            <div class="stat-lbl">Daha Küçük Tarayıcı JS<br><code>3.79 KB</code> vs <code>69.48 KB</code> gz</div>
+          </div>
+          <div class="stat">
+            <div class="stat-val">217x</div>
+            <div class="stat-lbl">Daha Küçük Air-Gap Arşiv<br><code>50.0 KB</code> vs <code>10.61 MB</code></div>
+          </div>
+          <div class="stat">
+            <div class="stat-val warn">0 vs 178</div>
+            <div class="stat-lbl">Tedarik Zinciri Paketi<br><code>0 MB</code> vs <code>47.34 MB</code></div>
+          </div>
+          <div class="stat">
+            <div class="stat-val purple">~1.9 ms</div>
+            <div class="stat-lbl">HMAC + DLP + SSRF Maliyeti<br><code>9.58 ms</code> vs <code>7.67 ms</code></div>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Metrik (Aynı 5 Özellik · 100 Tur · Ortak 0 ms Mock LLM)</th>
+              <th>A-HTML (RFC-0001 v0.3)</th>
+              <th>React 19 + Vite 6 + Express 5</th>
+              <th>Fark</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Uygulama Kodu (LoC)</strong></td>
+              <td><strong>157</strong> (<strong>0</strong> istemci JS · 116 HTML + 41 <code>.cproc</code>)</td>
+              <td>525 (246 istemci + 279 sunucu)</td>
+              <td><strong>%70.1 daha az kod</strong></td>
+            </tr>
+            <tr>
+              <td><strong>Bağımlılık &amp; Cold Build</strong></td>
+              <td><strong>0 paket</strong> · <strong>0 ms</strong> (derleme yok)</td>
+              <td>178 paket (2,813 dosya) · 531 ms</td>
+              <td><strong>Sıfır tedarik zinciri</strong></td>
+            </tr>
+            <tr>
+              <td><strong>Streaming TTFS (<code>p50</code>)</strong></td>
+              <td><strong>3.42 ms</strong> (DLP + <code>IncrementalSlotParser</code> + <code>VERIFY</code>)</td>
+              <td>3.52 ms (Express SSE)</td>
+              <td><strong>A-HTML p50'de önde</strong></td>
+            </tr>
+            <tr>
+              <td><strong>HITL Onay → SQLite Commit (<code>p50</code>)</strong></td>
+              <td><strong>9.58 ms</strong> (HMAC-SHA256 + Idempotency + HTTP araç)</td>
+              <td>7.67 ms (imzasız, süreç içi DB)</td>
+              <td><strong>Tek haneli ms kabuk</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="slide-footer">
+        <span>Tekrar Çalıştır: node benchmarks/compare.mjs · Rapor: docs/BENCHMARK-VS-REACT.md</span>
+        <span>Beartell A-HTML WG · https://www.beartell.com</span>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="hud" aria-label="Sunum kontrolleri">
+    <button id="prevBtn" type="button">← Önceki</button>
+    <span id="counter">1 / 13</span>
+    <button id="nextBtn" type="button">Sonraki →</button>
+    <button id="fsBtn" type="button">Tam Ekran</button>
+  </div>
+
+  <script>
+    (() => {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const counter = document.getElementById('counter');
+      let idx = 0;
+
+      function fitSlide() {
+        const scale = Math.min(window.innerWidth / 1280, window.innerHeight / 720, 1);
+        slides.forEach(s => {
+          s.style.transform = `scale(${scale})`;
+          s.style.transformOrigin = 'center center';
+        });
+      }
+
+      function show(n) {
+        idx = Math.max(0, Math.min(slides.length - 1, n));
+        slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+        counter.textContent = `${idx + 1} / ${slides.length}`;
+      }
+
+      document.getElementById('prevBtn').addEventListener('click', () => show(idx - 1));
+      document.getElementById('nextBtn').addEventListener('click', () => show(idx + 1));
+      document.getElementById('fsBtn').addEventListener('click', () => {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+        else document.exitFullscreen?.();
+      });
+
+      document.addEventListener('keydown', e => {
+        if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+          e.preventDefault();
+          show(idx + 1);
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          e.preventDefault();
+          show(idx - 1);
+        } else if (e.key === 'Home') {
+          show(0);
+        } else if (e.key === 'End') {
+          show(slides.length - 1);
+        } else if (e.key === 'f' || e.key === 'F') {
+          if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+          else document.exitFullscreen?.();
+        }
+      });
+
+      window.addEventListener('resize', fitSlide);
+      fitSlide();
+      show(0);
+    })();
+  </script>
+</body>
+</html>

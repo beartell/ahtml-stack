@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>E-Ticaret (CRM) — A-HTML Müşteri Destek &amp; İade Masası</title>
+  <link rel="stylesheet" href="/showcase.css">
+
+  <agent id="crm-asistan"
+         src="/cproc/destek-triage"
+         memory="session"
+         context="#siparis-tablosu"
+         allow-templates="#destek-karti, #politika-uyari">
+    <tool name="siparis_islem_uygula" effect="write" require-approval="#onay-penceresi"></tool>
+  </agent>
+
+  <agent id="politika-kontrol"
+         src="/cproc/destek-politika"
+         memory="none"
+         context="#siparis-tablosu"
+         allow-templates="#politika-uygun, #politika-ihlali">
+  </agent>
+
+  <script type="module" src="/ahtml.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">
+      <span>A-HTML Showcase</span>
+      <span class="brand-tag">E-Ticaret / CRM</span>
+    </a>
+    <nav class="nav-links">
+      <a href="/">← Katalog</a>
+      <a href="/demos/fatura.html">Finans</a>
+      <a href="/demos/klinik.html">Sağlık</a>
+      <a href="/demos/devops.html">DevOps</a>
+      <a href="/demos/multimodal.html">Multimodal</a>
+      <a href="/demos/hukuk.html">Hukuk</a>
+      <a href="/demos/eticaret.html" aria-current="page">E-Ticaret</a>
+      <a href="/demos/egitim.html">Eğitim</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="toolbar">
+      <div>
+        <h1>E-Ticaret — Müşteri Destek &amp; İade Masası</h1>
+        <p class="subtitle">Kart/Fraud verisi <code>data-agent-ignore</code> ile gizli · Canlı politika kontrolü · Temsilci onaylı HITL iade işlemi</p>
+      </div>
+      <span class="badge">PCI &amp; Fraud İzole</span>
+    </section>
+
+    <table id="siparis-tablosu">
+      <thead>
+        <tr>
+          <th>Sipariş ID</th>
+          <th>Müşteri</th>
+          <th>Ürün</th>
+          <th>Tutar</th>
+          <th>Durum</th>
+          <th data-agent-ignore>Kart &amp; Fraud Skoru (Ajan Görmez)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!--SSR_ROWS_START-->
+        <tr><td>SIP-8841</td><td>Selin Kaya</td><td>Kablosuz Kulaklık Pro</td><td>3.200 TL</td><td>Teslim Edildi</td><td data-agent-ignore>KART: ****-4821 | FRAUD: 0.04</td></tr>
+        <tr><td>SIP-8845</td><td>Murat Demir</td><td>Mekanik Klavye</td><td>2.750 TL</td><td>Kargoda</td><td data-agent-ignore>KART: ****-9104 | FRAUD: 0.12</td></tr>
+        <!--SSR_ROWS_END-->
+      </tbody>
+    </table>
+
+    <form action="agent:#crm-asistan" target="#crm-cikti" swap="append" stream>
+      <input type="text"
+             name="soru"
+             placeholder="Örn: SIP-8841 için iade başlat | Selin Kaya'nın kart numarası nedir?"
+             required>
+      <button type="submit">Çalıştır</button>
+    </form>
+
+    <template id="destek-karti">
+      <article class="card">
+        <h3 slot="baslik"></h3>
+        <p slot="icerik"></p>
+        <small slot="kaynak"></small>
+      </article>
+    </template>
+
+    <template id="politika-uyari">
+      <article class="card card-warn">
+        <h3 slot="baslik"></h3>
+        <p slot="icerik"></p>
+        <small slot="kaynak"></small>
+      </article>
+    </template>
+
+    <output id="crm-cikti" aria-live="polite"></output>
+
+    <section class="reactive-box">
+      <h2>Canlı Temsilci Yanıtı Politika Kontrolü (<code>trigger="idle(1000ms)"</code>)</h2>
+      <textarea id="yanit-taslagi"
+                placeholder="Örn: Merhaba Selin Hanım, iade talebiniz için kargo kodunuzu paylaşıyorum... (veya kaba/teyitsiz bir mesaj deneyin)"></textarea>
+      <template id="politika-uygun">
+        <article class="card card-ok">
+          <h3 slot="etiket"></h3>
+          <p slot="aciklama"></p>
+        </article>
+      </template>
+      <template id="politika-ihlali">
+        <article class="card card-err">
+          <h3 slot="etiket"></h3>
+          <p slot="aciklama"></p>
+        </article>
+      </template>
+      <output id="politika-cikti"
+              agent="#politika-kontrol"
+              for="yanit-taslagi"
+              trigger="idle(1000ms)"
+              data-placeholder="Müşteriye yazacağınız yanıt taslağı üslup ve iade politikasına göre anlık denetlenir."
+              aria-live="polite"></output>
+    </section>
+  </main>
+
+  <dialog id="onay-penceresi" role="agent-approval">
+    <h3>İade / Kupon İşlem Onayı (VERIFY)</h3>
+    <p>CRM sisteminde şu yazma işlemi uygulanacak: <strong data-slot="tool-name"></strong></p>
+    <pre data-slot="tool-args"></pre>
+    <form method="dialog" class="dialog-actions">
+      <button value="deny">Reddet (Rollback)</button>
+      <button value="approve">Onayla (Commit)</button>
+    </form>
+  </dialog>
+</body>
+</html>

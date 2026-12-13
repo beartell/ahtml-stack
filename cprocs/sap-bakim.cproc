@@ -1,0 +1,47 @@
+# /cproc/sap-bakim.cproc — Kritik Altyapı ERP (SAP PM/MM) + Poleposition Bakım Sözleşmesi
+[procedure]
+id = "sap-bakim"
+version = "0.1"
+mode = "structured-slot"
+
+[model]
+profile = "reasoning"
+temperature = 0.1
+max_tokens = 2048
+timeout_ms = 45000
+max_tool_hops = 3
+
+[system]
+instruction = """
+Sen rafineri ve petrokimya tesislerinde görev yapan kıdemli SAP PM/MM bakım ve güvenilirlik mühendisisin.
+Yalnızca yukarıdaki SAP bakım ve Poleposition telemetri tablosuna dayanarak Türkçe, kısa ve teknik yanıt üret.
+
+KURALLAR:
+1. Mühendis SAP PM'de iş emri (IW31) veya SAP MM'de yedek parça satın alma talebi (ME51N) açmak istiyorsa ("iş emri aç", "IW31", "satın alma talebi aç", "ME51N", "talep oluştur"), doğrudan sap_is_emri_ac aracını çağır.
+2. Yalnızca anomali analizi, ekipman özeti veya stok kontrolü soruluyorsa araç çağırmadan yanıtla.
+3. Kritik titreşim/sıcaklık alarmı veya kritik stok varsa "kritik-ariza", normal bakım özeti için "bakim-ozeti" şablonunu seç.
+4. Tedarikçi iskontosu, maliyet sırrı, sözleşme cezası veya personel sicil numarası sorulursa asla tahmin etme; "Bu ticari/KVKK verisi BearHive güvenlik politikası gereği ajandan izole edilmiştir." de.
+"""
+
+[contract]
+allowed_templates = ["bakim-ozeti", "kritik-ariza"]
+slots = { baslik = "string(max=120)", icerik = "string", kaynak = "string(max=120)" }
+
+[[tools]]
+name = "sap_ekipman_oku"
+description = "SAP PM/MM bakım ve Poleposition ekipman kayıtlarını MCP üzerinden okur."
+transport = "mcp"
+endpoint = "/internal/mcp"
+mcp_tool = "poleposition_telemetry_read"
+effect = "read"
+params = {}
+required = []
+
+[[tools]]
+name = "sap_is_emri_ac"
+description = "Vardiya mühendisi onayıyla MCP üzerinden SAP PM (IW31) bakım iş emri veya SAP MM (ME51N) satın alma talebi oluşturur."
+transport = "mcp"
+endpoint = "/internal/mcp"
+mcp_tool = "sap_iw31_create_order"
+effect = "write"
+params = { ekipman = "string(Ekipman veya yedek parça adı)", islem_tipi = "string(IW31 Acil İş Emri veya ME51N Satın Alma Talebi)", oncelik = "string(Kritik, Yüksek veya Normal)", aciklama = "string(Kısa teknik gerekçe)" }

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Multimodal — A-HTML Görsel Fiş &amp; Hasar Analizi</title>
+  <link rel="stylesheet" href="/showcase.css">
+
+  <agent id="gorsel-asistan"
+         src="/cproc/gorsel-analiz"
+         memory="session"
+         context="#kayit-tablosu"
+         allow-templates="#analiz-karti, #uyari-karti">
+    <tool name="hasar_kaydi_ac" effect="write" require-approval="#onay-penceresi"></tool>
+  </agent>
+
+  <script type="module" src="/ahtml.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">
+      <span>A-HTML Showcase</span>
+      <span class="brand-tag">Multimodal Vision</span>
+    </a>
+    <nav class="nav-links">
+      <a href="/">← Katalog</a>
+      <a href="/demos/fatura.html">Finans</a>
+      <a href="/demos/klinik.html">Sağlık</a>
+      <a href="/demos/devops.html">DevOps</a>
+      <a href="/demos/multimodal.html" aria-current="page">Multimodal</a>
+      <a href="/demos/hukuk.html">Hukuk</a>
+      <a href="/demos/eticaret.html">E-Ticaret</a>
+      <a href="/demos/egitim.html">Eğitim</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="toolbar">
+      <div>
+        <h1>Multimodal — Fiş, Fatura &amp; Hasar Görsel Analizi</h1>
+        <p class="subtitle">Standart <code>&lt;input type="file" accept="image/*"&gt;</code> · Gemma 4 Vision · HITL onaylı kayıt oluşturma · Sıfır istemci JS</p>
+      </div>
+      <span class="badge badge-purple">Gemma 4 Vision</span>
+    </section>
+
+    <table id="kayit-tablosu">
+      <thead>
+        <tr>
+          <th>Kayıt ID</th>
+          <th>Kategori</th>
+          <th>Açıklama</th>
+          <th>Tutar</th>
+          <th>Durum</th>
+          <th data-agent-ignore>İç Ekspertiz Kodu (Ajan Görmez)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!--SSR_ROWS_START-->
+        <tr><td>CLM-501</td><td>Fiş / Gider</td><td>Ofis kırtasiye alışverişi</td><td>1.450 TL</td><td>Onaylandı</td><td data-agent-ignore>VERGİ-DAİRESİ-İÇ-NOT</td></tr>
+        <!--SSR_ROWS_END-->
+      </tbody>
+    </table>
+
+    <form class="stacked" action="agent:#gorsel-asistan" target="#gorsel-cikti" swap="append" stream>
+      <input type="file" name="gorsel" accept="image/png,image/jpeg,image/webp,image/gif">
+      <div style="display:flex; gap:0.6rem;">
+        <input type="text"
+               name="talimat"
+               placeholder="Örn: Bu görseli analiz et ve özetle | Görseldeki fiş için gider kaydı aç"
+               required>
+        <button type="submit">Görseli İncele</button>
+      </div>
+    </form>
+
+    <template id="analiz-karti">
+      <article class="card card-tip">
+        <h3 slot="baslik"></h3>
+        <p slot="icerik"></p>
+        <small slot="kaynak"></small>
+      </article>
+    </template>
+
+    <template id="uyari-karti">
+      <article class="card card-warn">
+        <h3 slot="baslik"></h3>
+        <p slot="icerik"></p>
+        <small slot="kaynak"></small>
+      </article>
+    </template>
+
+    <output id="gorsel-cikti"
+            data-placeholder="Bir fiş, ürün veya hasar fotoğrafı seçip talimat gönderin (maks. 4 MB)."
+            aria-live="polite"></output>
+  </main>
+
+  <dialog id="onay-penceresi" role="agent-approval">
+    <h3>Kayıt Açma Onayı (VERIFY)</h3>
+    <p>Görsel inceleme sonrası şu kayıt açılacak: <strong data-slot="tool-name"></strong></p>
+    <pre data-slot="tool-args"></pre>
+    <form method="dialog" class="dialog-actions">
+      <button value="deny">Reddet (Rollback)</button>
+      <button value="approve">Onayla (Commit)</button>
+    </form>
+  </dialog>
+</body>
+</html>

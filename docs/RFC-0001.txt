@@ -1,0 +1,943 @@
+Network Working Group                                 Beartell A-HTML WG
+Request for Comments: 0001                                      Beartell
+Category: Experimental                                     December 2026
+ISSN: 0000-0000                                 https://www.beartell.com
+
+
+        Agentic HTML (A-HTML) and the Cognitive Web Stack (v0.3)
+
+Abstract
+
+   This document specifies Agentic HTML (A-HTML) version 0.3 and the
+   four-layer Cognitive Web Stack.  A-HTML integrates probabilistic
+   Large Language Models (LLMs) directly into standard HTML5, CSS, and
+   HTTP/SSE hypermedia without client-side application JavaScript,
+   framework SDKs, or external runtime dependencies.
+
+   A-HTML introduces six declarative markup primitives, a server-side
+   Cognitive Procedure (.cproc) contract format, and the Draft-Verify-
+   Commit/Rollback (D-V-C-R) transactional wire protocol.  To support
+   regulated and air-gapped enterprise environments (ERP/SAP, OT/IT
+   SOC, EHR, Legal, Finance), version 0.3 mandates structural XSS
+   impossibility via textContent-only <template> slots, two-layer
+   privacy protection (client data-agent-ignore and server-side DLP),
+   cryptographically signed Human-in-the-Loop (HITL) approvals via
+   HMAC-SHA256, idempotent write execution with partial-commit
+   semantics, and deterministic pre-execution tool argument validation.
+
+Status of This Memo
+
+   This document defines an Experimental protocol for the Internet and
+   air-gapped enterprise web communities.  It does not specify an
+   Internet standard of any kind.  Discussion and suggestions for
+   improvement are requested via https://www.beartell.com and the
+   A-HTML Working Group repository.  Distribution of this memo is
+   unlimited.
+
+Copyright Notice
+
+   Copyright (c) 2026 Beartell (https://www.beartell.com) and the
+   persons identified as the document authors.  All rights reserved.
+
+   This document is subject to BCP 78 style open specification reuse.
+   Implementers are granted a perpetual, royalty-free license to
+   implement compliant clients, gateways, and .cproc runtimes in both
+   open-source and commercial air-gapped systems.
+
+
+
+
+
+
+
+
+
+
+
+
+Beartell A-HTML WG            Experimental                      [Page 1]
+
+RFC 0001               Agentic HTML (A-HTML) v0.3          December 2026
+
+
+Table of Contents
+
+   1.  Introduction .................................................  3
+       1.1.  Design Axioms ..........................................  3
+       1.2.  Explicit Non-Goals .....................................  3
+   2.  Terminology and Conventions ..................................  3
+   3.  Architectural Overview .......................................  4
+       3.1.  Four-Layer Cognitive Web Stack .........................  4
+       3.2.  Front-Door A-HTML vs. Back-Door MCP (7-Step Flow) ......  5
+   4.  A-HTML Declarative Markup Vocabulary .........................  6
+       4.1.  Core Structural Primitives .............................  6
+       4.2.  DOM Context Capture and Privacy Wall ...................  7
+       4.3.  Agentic CSS State Mapping ..............................  7
+       4.4.  Live SSR Table Refresh After Mutation ..................  7
+   5.  Cognitive Procedure (.cproc) Contract Format .................  8
+       5.1.  TOML Subset and Schema .................................  8
+       5.2.  Atomic Hot-Reload Semantics ............................  8
+   6.  The D-V-C-R Transactional Wire Protocol ......................  9
+       6.1.  Transaction State Machine ..............................  9
+       6.2.  Procedure Invocation (POST /cproc/{id}) ................ 10
+       6.3.  SSE Event Stream ABNF Grammar .......................... 10
+       6.4.  HITL Decision Endpoint ................................. 11
+       6.5.  Partial-Commit and Idempotent Write Semantics .......... 11
+   7.  Streaming Parsing, VERIFY, and 1-Hop Self-Repair ............. 12
+       7.1.  Incremental JSON Slot Parsing .......................... 12
+       7.2.  Deterministic VERIFY Gate .............................. 12
+       7.3.  Tool Argument Pre-Validation and 1-Hop Repair .......... 12
+   8.  Security Considerations ...................................... 13
+       8.1.  Structural XSS Impossibility ........................... 13
+       8.2.  Two-Layer Privacy (Client Wall + Server DLP) ........... 13
+       8.3.  Cryptographic HITL Approval Binding (HMAC-SHA256) ...... 14
+       8.4.  SSRF Allowlist, Session Isolation, and Audit Trail ..... 14
+   9.  Reference Implementation and Verified Benchmarks ............. 15
+   10. Ecosystem Positioning ........................................ 15
+   11. IANA and HTTP Header Considerations .......................... 15
+   12. References ................................................... 16
+       12.1. Normative References ................................... 16
+       12.2. Informative References ................................. 16
+   Appendix A. Complete End-to-End Wire Trace ....................... 16
+   Author's Address ................................................. 16
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Beartell A-HTML WG            Experimental                      [Page 2]
+
+RFC 0001               Agentic HTML (A-HTML) v0.3          December 2026
+
+
+1.  Introduction
+
+   In the 1990s, the HTML <form> element made client-server data
+   exchange a native capability of the Web without requiring custom
+   JavaScript.  Modern enterprise adoption of Large Language Models
+   (LLMs), however, remains trapped inside isolated chat sidebars or
+   heavy Single-Page Application (SPA) SDKs carrying hundreds of
+   transitive packages and complex client-side state machines.
+
+   Agentic HTML (A-HTML) brings Human + AI Co-Work Surfaces -- across
+   ERP/SAP, Healthcare (EHR), DevOps (SRE), Legal, CRM, OT/IT Cyber
+   Security (IEC 62443), Multimodal Vision, and Education -- directly
+   into standard HTML5, CSS, and HTTP/SSE hypermedia.  Just as SQL
+   Stored Procedures decoupled relational business logic from view
+   code, A-HTML decouples prompts, model routing, and tool endpoints
+   from browser markup.
+
+1.1.  Design Axioms
+
+   1.  Zero External Runtime Dependencies:  A compliant reference stack
+       MUST operate with zero third-party packages and 100% Air-Gap
+       compatibility.
+   2.  Structural XSS Impossibility:  Model output MUST NEVER be
+       assigned to innerHTML, outerHTML, or insertAdjacentHTML.
+   3.  Two-Layer Privacy:  Sensitive DOM nodes MUST NOT leave the
+       browser, and server DLP MUST redact residual secrets before LLM
+       invocation.
+   4.  Contract Boundary:  System prompts, model identifiers, API keys,
+       and backend tool URLs MUST reside solely in server-side .cproc
+       contracts, never in HTML attributes.
+   5.  D-V-C-R & Mandatory HITL:  Every state-mutating write tool MUST
+       require cryptographically verified human approval before
+       execution.
+   6.  Simplicity Budget:  The markup vocabulary MUST remain strictly
+       bounded to six core primitives and five observable states.
+
+1.2.  Explicit Non-Goals
+
+   To avoid framework bloat, A-HTML explicitly prohibits: (a) control-
+   flow tags (<if>, <for>, <switch>) in markup; (b) model
+   hyperparameters (temperature, api-key) in DOM attributes; (c) client
+   state stores or Virtual DOM diffing; (d) multi-agent DAG
+   orchestration in HTML; and (e) arbitrary runtime HTML/JS generation.
+
+2.  Terminology and Conventions
+
+   The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
+   "SHOULD", "SHOULD NOT", "RECOMMENDED", "MAY", and "OPTIONAL" in this
+   document are to be interpreted as described in [RFC2119].
+
+   Cognitive Procedure (.cproc):  Versioned server-side TOML contract
+      defining model profile, prompt, slots, DLP, and tool bindings.
+
+
+Beartell A-HTML WG            Experimental                      [Page 3]
+
+RFC 0001               Agentic HTML (A-HTML) v0.3          December 2026
+
+
+3.  Architectural Overview
+
+3.1.  Four-Layer Cognitive Web Stack
+
+   A-HTML separates probabilistic inference from deterministic browser
+   rendering through four strictly isolated layers:
+
+   +-----------------------------------------------------------------+
+   | Layer 4: A-HTML Surface (Browser, ~12 KB raw / 3.8 KB gzip)     |
+   |   <agent>, <tool>, <form action="agent:#...">, <output>,        |
+   |   <template>+[slot], <dialog role="agent-approval">             |
+   |   - Zero application JS, zero innerHTML, data-agent-ignore wall |
+   +------------------------------+----------------------------------+
+                                  | HTTPS POST + text/event-stream
+                                  v (D-V-C-R + HMAC approval_token)
+   +-----------------------------------------------------------------+
+   | Layer 3: D-V-C-R Cognitive Gateway (Deterministic Valve)        |
+   |   - Server DLP Redaction (TCKN, IBAN, JWT/Secret, Card, OT IP)  |
+   |   - IncrementalSlotParser (chunk-safe, template-locked FSM)     |
+   |   - Pre-Execution Tool Schema Validator (1-hop self-repair)     |
+   |   - HMAC-SHA256 HITL Gate + Same-Origin + X-Idempotency-Key     |
+   |   - Commit-Only Session Store + JSONL/SIEM Audit + SQLite WAL   |
+   +--------------+----------------------------------+---------------+
+                  | reads / hot-reloads              | executes
+                  v                                  v
+   +------------------------------+  +-------------------------------+
+   | Layer 2: Cognitive Procedures|  | Back-Door Connectors          |
+   |   cprocs/*.cproc (TOML)      |  |   transport="http" -> REST    |
+   |   - profile: fast|vision|... |  |   transport="mcp"  -> MCP     |
+   |   - allowed_templates & slots|  |     (JSON-RPC 2.0 Streamable  |
+   |   - [dlp] & [[tools]]        |  |      HTTP + SSRF allowlist)   |
+   +--------------+---------------+  +-------------------------------+
+                  | OpenAI-compatible /v1/chat/completions
+                  v (response_format json_schema + stream: true)
+   +-----------------------------------------------------------------+
+   | Layer 1: Inference Runtime (Air-Gap or Cloud)                   |
+   |   llama.cpp (Gemma 4 E4B Vision / LFM3), Beartell BearHive,     |
+   |   or any OpenAI-compatible inference endpoint                   |
+   +-----------------------------------------------------------------+
+
+   In this stack, Layer 3 acts as a deterministic membrane: the
+   browser never trusts raw model output, and the inference engine
+   never directly touches enterprise write endpoints without an
+   explicit, cryptographically verified human signature.
+
+   Model substitutions at Layer 1 (e.g., migrating from LFM3-Omni-2B
+   to Gemma-4-E4B-it Vision or Beartell BearHive) require ZERO changes
+   to Layer 4 HTML documents or browser runtime code.
+
+   Cognitive Transaction (tx_id):  A single D-V-C-R execution lifecycle
+      from user intent submission to commit, partial-commit, or
+      rollback.
+
+
+Beartell A-HTML WG            Experimental                      [Page 4]
+
+RFC 0001               Agentic HTML (A-HTML) v0.3          December 2026
+
+
+3.2.  Front-Door A-HTML vs. Back-Door MCP (7-Step Flow)
+
+   A-HTML and the Model Context Protocol (MCP) solve orthogonal
+   problems.  A-HTML governs the front-door Human + AI browser surface,
+   whereas MCP serves as an optional back-door connector behind Layer 3
+   when a procedure tool specifies transport = "mcp".
+
+   Browser (ahtml.js)       D-V-C-R Gateway        LLM        MCP/REST
+         |                        |                 |            |
+   (1)   |-- POST /cproc/{id} --->|                 |            |
+         |   [sanitized context]  |                 |            |
+         |                        |-- DLP redact -->|            |
+   (2)   |                        |-- stream req -->|            |
+         |                        |                 |            |
+   (3)   |                        |<-- tool_call ---|            |
+         |                        |  [schema check] |            |
+         |                        |  (if invalid -> 1-hop fix)   |
+   (4)   |<- approval-required ---|  (effect=write) |            |
+         |   {approval_token,     |                 |            |
+         |    args_sha256}        |                 |            |
+         |                        |                 |            |
+   [User inspects <dialog role="agent-approval">]   |            |
+   (5)   |-- POST .../decision -->|                 |            |
+         |   {decision, token}    | [Origin+HMAC]   |            |
+         |                        |                 |            |
+   (6)   |                        |--- tools/call / HTTP ------->|
+         |                        |   [X-Idempotency-Key + SSRF] |
+         |                        |<-- tool result --------------|
+         |                        |                 |            |
+         |                        |-- tool result ->|            |
+         |<-- slot-delta (live) --|<-- JSON stream -|            |
+   (7)   |<-- commit {mutated} ---|  [VERIFY+Audit] |            |
+         |-- GET SSR refresh ---->|                 |            |
+         |   [DOMParser replace]  |                 |            |
+
+   Step Summary:
+   1. Browser collects inputs (form, image file, or idle trigger),
+      strips data-agent-ignore nodes, and opens a POST SSE stream.
+   2. Gateway loads .cproc, resolves [model].profile, runs server DLP,
+      converts DOM tables to Markdown, and streams to Layer 1.
+   3. LLM emits final structured JSON or a tool_call.  Gateway
+      validates tool arguments against the JSON Schema before acting.
+   4. For effect="write" tools, Gateway registers pending approval
+      BEFORE emitting approval-required (eliminating race conditions).
+   5. Human approves or denies in native <dialog>.  Deny triggers
+      rollback without mutating storage or session memory.
+   6. Approved write tools execute via transport="http" or
+      transport="mcp" (JSON-RPC 2.0) with X-Idempotency-Key.
+   7. Final JSON streams through IncrementalSlotParser and VERIFY.
+      On commit {mutated:true}, ahtml.js fetches fresh SSR HTML and
+      updates tables via DOMParser + replaceChildren (no innerHTML).
+
+
+
+Beartell A-HTML WG            Experimental                      [Page 5]
+
+RFC 0001               Agentic HTML (A-HTML) v0.3          December 2026
+
+
+4.  A-HTML Declarative Markup Vocabulary
+
+4.1.  Core Structural Primitives
+
+   A-HTML defines six declarative primitives.  Conformant clients MUST
+   support all six using standard HTML5 parsing without requiring
+   custom browser engines:
+
+   1. <agent>
+      Declares a binding to a server-side Cognitive Procedure.
+      Required attributes:
+        id              Unique DOM identifier referenced by forms.
+        src             Relative or same-origin URL (/cproc/{id}).
+      Optional attributes:
+        context         Comma-separated CSS selectors for DOM snapshot.
+        memory          "none" (default) | "session" | "dom".
+        allow-templates Comma-separated <template> IDs (e.g. #card).
+
+   2. <tool>
+      Nested inside <agent>.  Declares client-side UI bindings for
+      server-defined tools (URLs and secrets MUST NOT appear here).
+      Attributes:
+        name              Must match [[tools]].name in .cproc.
+        effect            "read" | "write".
+        require-approval  CSS selector for target <dialog> element.
+
+   3. <form action="agent:#id">
+      Standard HTML form whose action URI uses the "agent:#" scheme.
+      Client runtime MUST intercept submit via event delegation,
+      call preventDefault(), collect FormData (including optional
+      <input type="file" accept="image/*"> as data URLs for Vision
+      profiles), and initiate a D-V-C-R transaction.
+      Optional attributes:
+        target   CSS selector for destination <output> (default output).
+        swap     "replace" (default) | "append" | "slot".
+        stream   Boolean attribute indicating live token rendering.
+
+   4. <output>
+      Standard HTML5 output element extended with reactive triggers:
+        agent    Target agent selector (e.g., "#isg-kontrol").
+        for      Space-separated list of observed input element IDs.
+        trigger  "submit" | "idle(<ms>ms)" (debounced input observer).
+
+   5. <template> and [slot] / [data-slot]
+      Defines the sole structural DOM fragments an agent MAY clone.
+      The client runtime MUST clone template.content and populate
+      matched [slot="name"] or [data-slot="name"] descendants solely
+      via Node.textContent.
+
+   6. <dialog role="agent-approval">
+      Native HTML5 modal dialog invoked via showModal() on
+      approval-required events, returning "approve" or "deny".
+
+
+Beartell A-HTML WG            Experimental                      [Page 6]
+
+RFC 0001               Agentic HTML (A-HTML) v0.3          December 2026
+
+
+4.2.  DOM Context Capture and Privacy Wall
+
+   When an <agent> defines a context attribute, the client runtime MUST
+   snapshot matching DOM elements at transaction initiation time.
+   Before serialization, the client MUST exclude any element matching
+   the mandatory privacy selector:
+
+      script, style, input[type="password"], [data-agent-ignore]
+
+   Exclusion rules:
+   - For <table> elements, cells whose ancestor or self matches the
+     privacy selector MUST be omitted from the extracted 2D matrix.
+   - For container elements, the runtime MUST operate on a detached
+     cloneNode(true), remove all excluded descendants, and extract
+     normalized textContent.
+   - Excluded fields (e.g., national IDs, PLC IPs, API secrets, card
+     scores, instructor answer keys) MUST NEVER be transmitted over
+     the network.
+
+4.3.  Agentic CSS State Mapping
+
+   Because probabilistic UI elements transition through asynchronous
+   cognitive phases, A-HTML exposes five observable states on the
+   target <output> element via data-agent-state and
+   data-agent-confidence attributes:
+
+   Conceptual Selector     Attribute Selector (v0.3)          Meaning
+   ----------------------  ---------------------------------  -------
+   :thinking               [data-agent-state="thinking"]      Awaiting
+   :streaming              [data-agent-state="streaming"]     Flowing
+   :awaiting-approval      [data-agent-state="awaiting-       HITL
+                            approval"]                        paused
+   :partial-commit         [data-agent-state="partial-        Write ok
+                            commit"]                          summary
+                                                              failed
+   :rollback               [data-agent-state="rollback"]      Reverted
+   :uncertain              [data-agent-confidence="low"]      Low conf
+
+   Upon clean completion, data-agent-state transitions to "idle".
+   When data-agent-state is "rollback", any [data-tx-draft] node MUST
+   be removed and prior replaced nodes MUST be restored.
+
+4.4.  Live SSR Table Refresh After Mutation
+
+   When a commit or partial-commit event includes "mutated": true, the
+   client runtime SHOULD perform a same-origin GET request to the
+   current document URL, parse the HTML response with DOMParser,
+   locate context-referenced elements (such as <table> IDs), and
+   update them via Element.replaceChildren() using imported nodes.
+   This achieves zero-F5 live data synchronization without client
+   state stores or innerHTML.
+
+
+
+Beartell A-HTML WG            Experimental                      [Page 7]
+
+RFC 0001               Agentic HTML (A-HTML) v0.3          December 2026
+
+
+5.  Cognitive Procedure (.cproc) Contract Format
+
+5.1.  TOML Subset and Schema
+
+   Cognitive Procedures reside on the server (cprocs/*.cproc) using a
+   deterministic TOML subset ([table], [[array]], """...""" multi-line
+   strings, inline tables { k = "v" }, arrays, booleans, numbers):
+
+      [procedure]
+      id = "sap-bakim"             # Unique URL slug (/cproc/{id})
+      version = "0.3"              # Semantic contract version
+      mode = "structured-slot"     # "structured-slot" | "text"
+
+      [model]
+      profile = "reasoning"        # "fast" | "vision" | "reasoning"
+      temperature = 0.2            # 0.0 .. 2.0
+      max_tokens = 1024            # Mandatory token budget
+      timeout_ms = 45000           # Mandatory wall-clock budget
+      max_tool_hops = 3            # Mandatory loop bound (default 3)
+
+      [system]
+      instruction = """System prompt isolated from browser DOM."""
+
+      [contract]
+      allowed_templates = ["ozet-karti", "kritik-madde"]
+      slots = { baslik = "string(min=3,max=80)", icerik = "string" }
+
+      [dlp]                        # Optional; safe defaults if omitted
+      enabled = true
+      rules = ["tr_tckn", "iban", "secret_token", "private_ip"]
+
+      [[tools]]
+      name = "sap_iw31_create_order"
+      description = "Creates an SAP PM maintenance notification."
+      transport = "mcp"            # "http" (default) | "mcp"
+      endpoint = "http://127.0.0.1:3000/internal/mcp"
+      mcp_tool = "sap_iw31_create_order"
+      effect = "write"             # "read" | "write"
+
+   When [dlp] is omitted, a compliant Gateway MUST enable the default
+   baseline ruleset: ["secret_token", "credit_card", "tr_tckn"].
+   Gateways MUST intersect client-requested templates with
+   [contract].allowed_templates and reject empty intersections.
+
+5.2.  Atomic Hot-Reload Semantics
+
+   A Gateway watching cprocs/ via filesystem events MUST validate
+   modified .cproc files completely before swapping the in-memory
+   entry.  Syntax or schema errors MUST be logged while retaining the
+   previous known-good revision without dropping active transactions.
+
+
+
+
+Beartell A-HTML WG            Experimental                      [Page 8]
+
+RFC 0001               Agentic HTML (A-HTML) v0.3          December 2026
+
+
+6.  The D-V-C-R Transactional Wire Protocol
+
+6.1.  Transaction State Machine
+
+   Every A-HTML request executes as an explicit Draft-Verify-Commit/
+   Rollback (D-V-C-R) state machine identified by a unique tx_id:
+
+                       POST /cproc/{id}
+                              |
+                              v
+                       +--------------+
+                       |    BEGIN     |  (Parse + DLP + Profile)
+                       +------+-------+
+                              |
+                              v
+                       +--------------+<--------------------+
+                       |    DRAFT     |  (LLM Stream / Hop) |
+                       +--+--------+--+                     |
+                          |        |                        |
+             tool_call    |        |  final JSON            |
+                          v        v                        |
+                 +------------+  +------------+             |
+                 | PRE-CHECK  |  |   VERIFY   |             |
+                 | (Schema)   |  | (Template  |             |
+                 +---+----+---+  |  & Slots)  |             |
+            invalid  |    | ok   +---+----+---+             |
+          (1-hop)    |    |     fail |    | pass            |
+            +--------+    |          |    +---------> [COMMIT]
+            |             v          |             (mutated=bool)
+            |      effect="write"?   |
+            |      /            \    |
+            |   no/              \yes|
+            |    /                v  |
+            |   |    +-------------------+   deny/timeout/403
+            |   |    | AWAITING-APPROVAL |-------> [ROLLBACK]
+            |   |    +---------+---------+         (if 0 writes)
+            |   |              | approve (HMAC ok)
+            |   v              v
+            |  +---------------------------+
+            |  | EXECUTE (HTTP or MCP)     |
+            |  | [X-Idempotency-Key + SSRF]|
+            |  +-------------+-------------+
+            |                | tool result
+            +----------------+ (back to DRAFT within max_tool_hops)
+
+   Failure Transition Rule (v0.3):
+   If an error, timeout, or VERIFY failure occurs AFTER one or more
+   effect="write" tools have succeeded (executedWrites.length > 0),
+   the Gateway MUST transition to [PARTIAL-COMMIT] rather than
+   [ROLLBACK] so that the client accurately reflects external state.
+
+
+
+
+Beartell A-HTML WG            Experimental                      [Page 9]
+
+RFC 0001               Agentic HTML (A-HTML) v0.3          December 2026
+
+
+6.2.  Procedure Invocation (POST /cproc/{id})
+
+   Clients initiate a transaction using standard HTTP/1.1 or HTTP/2:
+
+      POST /cproc/{id} HTTP/1.1
+      Content-Type: application/json
+      Accept: text/event-stream
+
+      {
+        "tx_id": "tx_9f82a10c",
+        "session_id": "sess_41b0",
+        "inputs": { "soru": "104 nolu faturayi Isaretlendi yap" },
+        "context": { "#satis-tablosu": [["ID","Durum"],["104","..."]] },
+        "templates": ["ozet-karti"],
+        "images": []
+      }
+
+   Error Status Codes (before SSE stream opens):
+      400 Bad Request   Malformed JSON request body.
+      404 Not Found     Procedure {id} does not exist.
+      405 Not Allowed   Non-POST method on /cproc/{id}.
+
+   Once validated, the Gateway MUST respond with HTTP 200 OK and:
+      Content-Type: text/event-stream; charset=utf-8
+      Cache-Control: no-cache
+      Connection: keep-alive
+
+   To prevent premature abort on Node.js and HTTP/1.1 servers, server
+   implementations MUST detect client disconnect on the response
+   stream (e.g., res.on("close") when !res.writableEnded) rather than
+   on request body completion.
+
+6.3.  SSE Event Stream ABNF Grammar
+
+   The wire format follows RFC 5234 ABNF over UTF-8 text/event-stream:
+
+      stream       = *( frame )
+      frame        = "event:" SP event-name LF
+                     "data:" SP json-object LF LF
+      event-name   = "state" / "slot-delta" / "approval-required" /
+                     "commit" / "partial-commit" / "rollback"
+
+   Normative Event Payloads:
+   - state:             {"tx_id", "state": "thinking"|"streaming"|...}
+   - slot-delta:        {"tx_id", "template", "slot", "chunk"}
+   - approval-required: {"tx_id", "call_id", "tool", "args",
+                         "approval_token", "args_sha256", "expires_at"}
+   - commit:            {"tx_id", "confidence": "high"|"medium"|"low",
+                         "mutated": boolean}
+   - partial-commit:    {"tx_id", "mutated": true,
+                         "executed_calls": [...], "reason": string}
+   - rollback:          {"tx_id", "reason": string}
+
+
+Beartell A-HTML WG            Experimental                     [Page 10]
+
+RFC 0001               Agentic HTML (A-HTML) v0.3          December 2026
+
+
+6.4.  HITL Decision Endpoint
+
+   When the Gateway suspends a transaction for human approval, it MUST
+   register the pending approval handle BEFORE writing the
+   approval-required SSE frame to avoid client/server race conditions.
+
+   The client submits the human decision to:
+
+      POST /cproc/tx/{tx_id}/decision HTTP/1.1
+      Content-Type: application/json
+      Origin: http://127.0.0.1:3000
+
+      {
+        "call_id": "call_0",
+        "decision": "approve",
+        "approval_token": "<hex-hmac-sha256>"
+      }
+
+   Decision Endpoint Status Codes:
+      200 OK           Valid decision accepted and transaction resumed.
+      403 Forbidden    Origin mismatch, invalid/expired approval_token,
+                       or actor mismatch.  Approval MUST be rejected.
+      404 Not Found    No active pending approval for tx_id/call_id.
+
+   If the approval timer expires (default 60000 ms) or the SSE client
+   disconnects while suspended, the Gateway MUST fail closed (treat as
+   "deny") and emit rollback if no prior writes occurred.
+
+6.5.  Partial-Commit and Idempotent Write Semantics
+
+   Distributed enterprise writes (SAP IW31, ERP ledgers, SOC firewall
+   blocks) cannot be trivially rolled back once committed remotely.
+   Version 0.3 enforces two mandatory safeguards:
+
+   1. Deterministic Idempotency Key:
+      Every effect="write" execution MUST transmit:
+        - HTTP REST:  Header "X-Idempotency-Key: <tx_id>:<call_id>"
+        - MCP Call:   params._meta.idempotencyKey = "<tx_id>:<call_id>"
+      Reference backends MUST deduplicate repeated keys (at least a
+      bounded in-memory window of 1000 keys in v0.3; persistent storage
+      RECOMMENDED for v0.4+) and return the original result without
+      creating duplicate records.
+
+   2. Partial-Commit Event:
+      If one or more write tools succeeded (executedWrites.length > 0)
+      and a subsequent LLM summary hop, VERIFY check, or tool call
+      fails, the Gateway MUST emit "partial-commit" with mutated=true
+      and log outcome="partial-commit" in logs/audit.jsonl.
+      The client MUST discard incomplete draft text, set
+      data-agent-state="partial-commit", and still perform live SSR
+      table refresh so the user sees the committed backend mutation.
+
+
+
+Beartell A-HTML WG            Experimental                     [Page 11]
+
+RFC 0001               Agentic HTML (A-HTML) v0.3          December 2026
+
+
+7.  Streaming Parsing, VERIFY, and 1-Hop Self-Repair
+
+7.1.  Incremental JSON Slot Parsing
+
+   To deliver sub-5ms streaming overhead while enforcing template
+   boundaries, Layer 3 employs a chunk-safe finite state machine
+   (IncrementalSlotParser) over the LLM token stream:
+
+   - Escape Safety:  Split escape sequences (\", \n, \uXXXX) spanning
+     arbitrary chunk boundaries MUST be decoded without corruption.
+   - Template Lockout Buffer:  If the LLM emits the "slots" object
+     before the "template" key, the parser MUST buffer slot deltas in
+     memory until "template" is parsed and verified against
+     allowed_templates.  If an unauthorized template name appears, the
+     parser MUST throw immediately without emitting any slot-delta.
+   - Unknown Slot Filtering:  Keys not declared in [contract].slots
+     MUST be silently ignored during streaming and rejected at VERIFY.
+
+7.2.  Deterministic VERIFY Gate
+
+   Before emitting "commit", the Gateway MUST parse the complete JSON
+   response and execute deterministic VERIFY rules:
+
+   1. Structural Completeness:  Truncated JSON (e.g., max_tokens cut)
+      MUST fail VERIFY and trigger rollback (or partial-commit).
+   2. Template Membership:  parsed.template MUST belong to the
+      intersection of client and .cproc allowed_templates.
+   3. Strict Slot Constraints:  Every slot value MUST satisfy its
+      .cproc declaration, including string(min=N,max=M) length bounds.
+      Undefined extra slots MUST cause VERIFY failure.
+   4. Commit-Only Memory Barrier:  When memory="session" is active,
+      conversation turns MUST be appended to the SessionStore ONLY
+      after VERIFY succeeds and commit is emitted.  Rejected or failed
+      transactions MUST NEVER pollute session memory.
+
+7.3.  Tool Argument Pre-Validation and 1-Hop Repair
+
+   Compact on-premise LLMs (e.g., 2B-4B parameter GGUF models) may
+   occasionally emit malformed or incomplete tool arguments.  Before
+   opening a HITL <dialog> or invoking any HTTP/MCP endpoint, the
+   Gateway MUST validate parsed tool arguments against the tool's
+   parameters JSON Schema (supporting required, type, enum, minLength,
+   maxLength, minimum, maximum, and additionalProperties: false).
+
+   If validation fails:
+   - The Gateway MUST NOT invoke the tool and MUST NOT open <dialog>.
+   - Within the remaining max_tool_hops budget, the Gateway MUST append
+     a role="tool" message containing structured validation_errors so
+     the LLM can self-repair in a single follow-up hop.
+   - If repair fails or max_tool_hops is exhausted, the transaction
+     MUST terminate safely via rollback (or partial-commit).
+
+
+
+Beartell A-HTML WG            Experimental                     [Page 12]
+
+RFC 0001               Agentic HTML (A-HTML) v0.3          December 2026
+
+
+8.  Security Considerations
+
+   Enterprise Co-Work Surfaces operate on untrusted page content,
+   regulated personal data (KVKK/GDPR/HIPAA), and high-impact OT/IT
+   actions (IEC 62443).  A-HTML enforces defense-in-depth at every
+   layer rather than relying on LLM prompt compliance.
+
+8.1.  Structural XSS Impossibility
+
+   Prompt injection embedded inside a database table or user form
+   cannot escalate to Cross-Site Scripting (XSS) because:
+   1. The client runtime (ahtml.js) MUST NOT call innerHTML,
+      outerHTML, document.write, insertAdjacentHTML, or eval.
+   2. All model-generated strings enter the DOM strictly through
+      Node.textContent inside pre-authored <template> clones.
+   3. Server-side SSR table rendering MUST escape all dynamic cells
+      (&, <, >, ", ') before returning HTML.
+
+8.2.  Two-Layer Privacy (Client Wall + Server DLP)
+
+   A-HTML protects confidential data with two independent barriers:
+
+   Layer A -- Browser Privacy Wall (Section 4.2):
+      Nodes tagged with data-agent-ignore, plus <script>, <style>, and
+      password inputs, are stripped in the browser and never cross the
+      network.
+
+   Layer B -- Server-Side Deterministic DLP (src/dlp.mjs):
+      Even if an author omits data-agent-ignore or a user pastes a
+      secret into a free-text input, Layer 3 recursively scans
+      user_inputs and untrusted_dom_context before LLM invocation
+      using non-mutating deterministic detectors:
+
+      Rule Name      Validation Method             Replacement Token
+      -------------  ----------------------------  --------------------
+      tr_tckn        11 digits + official mod-10   [REDACTED:TCKN]
+      credit_card    13-19 digits + Luhn checksum  [REDACTED:CARD]
+      secret_token   JWT, Bearer, sk-*, ghp_*      [REDACTED:SECRET]
+      iban           TR + 24 digits                [REDACTED:IBAN]
+      private_ip     RFC 1918 (10/8, 172.16/12,    [REDACTED:PRIVATE_IP]
+                     192.168/16; opt-in per cproc)
+
+   Raw redacted values MUST NEVER be sent to the LLM and MUST NEVER be
+   written to logs/audit.jsonl; only rule-level hit counters
+   (dlp_redactions: { rule: count }) are recorded for compliance.
+
+   Furthermore, user_inputs and untrusted_dom_context MUST be passed
+   in a separate user-role JSON envelope, isolated from the server
+   system instruction defined in .cproc.
+
+
+
+
+
+Beartell A-HTML WG            Experimental                     [Page 13]
+
+RFC 0001               Agentic HTML (A-HTML) v0.3          December 2026
+
+
+8.3.  Cryptographic HITL Approval Binding (HMAC-SHA256)
+
+   To prevent Time-of-Check to Time-of-Use (TOCTOU) tampering, forged
+   approvals, and Cross-Site Request Forgery (CSRF) against the HITL
+   endpoint, Layer 3 MUST bind each pending approval cryptographically:
+
+   1. Canonicalization & Digest:
+      Arguments are serialized via canonicalJson(args) with keys sorted
+      lexicographically, then hashed with SHA-256 to produce
+      args_sha256.
+
+   2. HMAC-SHA256 Token Generation:
+      The Gateway computes approval_token using Node crypto.createHmac
+      over the pipe-delimited tuple:
+
+         tx_id | call_id | tool_name | args_sha256 | actor | expires_at
+
+      using APPROVAL_HMAC_SECRET (or an ephemeral 32-byte CSPRNG secret
+      generated at startup if unset).
+
+   3. Client Handling:
+      The browser runtime MUST hold approval_token exclusively in
+      volatile JavaScript closure memory and MUST NOT persist it in
+      DOM attributes, cookies, or localStorage.
+
+   4. Verification at /cproc/tx/{tx_id}/decision:
+      The Gateway MUST verify: (a) Same-Origin match on HTTP Origin
+      header (rejecting mismatches with 403); (b) non-expired
+      expires_at; (c) matching SSO actor identity; and (d) constant-
+      time signature comparison via crypto.timingSafeEqual.
+
+8.4.  SSRF Allowlist, Session Isolation, and Audit Trail
+
+   - SSRF Protection:  Both transport="http" (tool-executor.mjs) and
+     transport="mcp" (mcp-client.mjs) MUST validate resolved tool URLs
+     against TOOL_ALLOWED_ORIGINS before issuing outbound requests.
+   - Actor Propagation:  Authenticated SSO actor and approver
+     identities are forwarded via X-AHTML-Actor and X-AHTML-Approved-By
+     headers to downstream ERP/SIEM systems.
+   - Immutable Audit Trail:  Every completed transaction appends a
+     serialized JSONL record to logs/audit.jsonl (and optionally fires
+     a non-blocking SIEM/OpenTelemetry webhook via AUDIT_WEBHOOK_URL)
+     containing tx_id, procedure, outcome, actor, approved_by,
+     approval_verified, args_sha256, dlp_redactions, and latency_ms.
+
+
+
+
+
+
+
+
+
+
+Beartell A-HTML WG            Experimental                     [Page 14]
+
+RFC 0001               Agentic HTML (A-HTML) v0.3          December 2026
+
+
+9.  Reference Implementation and Verified Benchmarks
+
+   The Beartell reference implementation (ahtml-stack, v0.3) runs on
+   Node.js 20+ (tested on Node v26.8.1, Apple M4, darwin/arm64) with
+   zero external dependencies (dependencies: {}, devDependencies: {}),
+   SQLite WAL persistence (node:sqlite), 9 vertical demos (13 .cproc
+   contracts), and 45/45 passing unit/integration tests (~574 ms).
+   Live local inference was verified on llama.cpp with both
+   LFM3-Omni-2B-GGUF and gemma-4-E4B-it-GGUF (Vision) without modifying
+   a single line of HTML or client JS.
+
+   Reproducible 8-Metric Comparison (same 5-feature Invoice HITL screen
+   against minimal React 19 + Vite 6 + Express 5, 100 runs, 0 ms Mock
+   LLM; command: node benchmarks/compare.mjs):
+
+   Metric                     A-HTML (v0.3)       React+Vite+Express
+   -------------------------  ------------------  ---------------------
+   App Code (LoC)             157 (0 client JS)   525 (246c + 279s)
+   npm Dependencies           0 packages          5 direct / 178 total
+   node_modules Footprint     0.00 MB (0 files)   47.34 MB (2,813 f)
+   Browser JS Payload         12.21 KB / 3.79 gz  223.12 KB / 69.48 gz
+   Cold Build Time            0 ms (no bundler)   531 ms (vite build)
+   Air-Gap .tar.gz Archive    50.0 KB             10.61 MB (217x)
+   Streaming TTFS (p50/p95)   3.42 / 5.26 ms      3.52 / 4.83 ms
+   HITL->DB Commit (p50/p95)  9.58 / 11.70 ms (*) 7.67 / 9.32 ms
+
+   (*) A-HTML HITL includes DLP + Schema Check + HMAC-SHA256 + SSRF +
+       X-Idempotency-Key + VERIFY (~1.9 ms overhead; <1% of LLM time).
+
+10.  Ecosystem Positioning
+
+   - WebMCP (W3C WebML CG):  Exposes websites as tools to external
+     agents.  A-HTML operates in the complementary direction: embedding
+     governed agents inside existing enterprise web pages.
+   - MCP / MCP Apps:  MCP connects Layer 3 to backend tools; MCP Apps
+     pull users into chat iframes.  A-HTML keeps users inside their
+     native SAP, EHR, CRM, or SOC screens.
+   - A2UI / AG-UI:  Require React/Angular/Flutter SPA SDKs.  A-HTML is
+     the "HTMX of the Agentic Web" -- zero framework, pure HTML5.
+   - BearHive x Poleposition x A-HTML:  Beartell BearHive governs
+     air-gapped Layer 1 models; MCP bridges SAP/SIEM/Poleposition;
+     A-HTML delivers the zero-dependency Layer 4 enterprise UI.
+
+11.  IANA and HTTP Header Considerations
+
+   This memo makes no formal IANA registry requests.  Experimental
+   deployments utilize the following HTTP headers and URI scheme:
+     - X-Idempotency-Key   (write tool deduplication: tx_id:call_id)
+     - X-AHTML-Actor       (authenticated SSO initiating principal)
+     - X-AHTML-Approved-By (authenticated SSO HITL approving principal)
+     - agent:#{id}         (HTML <form action> internal target scheme)
+
+
+
+Beartell A-HTML WG            Experimental                     [Page 15]
+
+RFC 0001               Agentic HTML (A-HTML) v0.3          December 2026
+
+
+12.  References
+
+12.1.  Normative References
+
+   [RFC2119]  Bradner, S., "Key words for use in RFCs to Indicate
+              Requirement Levels", BCP 14, RFC 2119, March 1997.
+   [RFC5234]  Crocker, D. & P. Overell, "Augmented BNF (ABNF)",
+              STD 68, RFC 5234, January 2008.
+   [RFC9110]  Fielding, R., Nottingham, M., & J. Reschke, "HTTP
+              Semantics", STD 97, RFC 9110, June 2022.
+   [HTML]     WHATWG, "HTML Living Standard" (<template>, <output>,
+              <dialog>, Server-Sent Events), 2026.
+
+12.2.  Informative References
+
+   [MCP]      Model Context Protocol (Streamable HTTP / JSON-RPC 2.0).
+   [IEC62443] ISA/IEC 62443, "Industrial Automation & Control Systems".
+   [BEARTELL] Beartell BearHive & Poleposition Air-Gap Architecture,
+              https://www.beartell.com, 2026.
+
+Appendix A.  Complete End-to-End Wire Trace (HITL Write + Commit)
+
+   C->S: POST /cproc/sap-bakim HTTP/1.1  (Accept: text/event-stream)
+         {"tx_id":"tx_a1c4","inputs":{"soru":"P-204 IW31 ac"},
+          "context":{"#ekipman":[["ID","Durum"],["P-204","Ariza"]]},
+          "templates":["ozet-karti"]}
+
+   S->C: event: state
+         data: {"tx_id":"tx_a1c4","state":"thinking"}
+
+   S->C: event: approval-required
+         data: {"tx_id":"tx_a1c4","call_id":"c_0",
+                "tool":"sap_iw31_create_order",
+                "args":{"ekipman":"P-204","oncelik":"Yuksek"},
+                "args_sha256":"7c91...e4b2",
+                "approval_token":"9f3a...81c0","expires_at":1797092160}
+
+   C->S: POST /cproc/tx/tx_a1c4/decision HTTP/1.1
+         {"call_id":"c_0","decision":"approve",
+          "approval_token":"9f3a...81c0"}
+
+   S->C: event: slot-delta
+         data: {"tx_id":"tx_a1c4","template":"ozet-karti",
+                "slot":"baslik","chunk":"IW31 Is Emri Olusturuldu"}
+
+   S->C: event: commit
+         data: {"tx_id":"tx_a1c4","confidence":"high","mutated":true}
+
+Author's Address
+
+   Beartell A-HTML Working Group -- Beartell
+   Web: https://www.beartell.com
+
+
+Beartell A-HTML WG            Experimental                     [Page 16]

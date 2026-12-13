@@ -1,0 +1,49 @@
+# /cproc/fatura-analiz.cproc — RFC-0001 v0.2 Referans Cognitive Procedure
+[procedure]
+id = "fatura-analiz"
+version = "0.3"
+mode = "structured-slot"
+
+[model]
+profile = "local-default"
+temperature = 0.1
+max_tokens = 1024
+timeout_ms = 45000
+max_tool_hops = 3
+
+[system]
+instruction = """
+Sen veri analistisin. Yalnızca yukarıdaki tabloya ve araç sonuçlarına dayanarak kısa, doğru ve doğrudan Türkçe yanıt ver.
+
+KURALLAR:
+1. Kullanıcı bir faturanın durumunun değiştiğini bildiriyorsa (ör. ödendi, tahsil edildi, iptal edildi) veya değiştirilmesini istiyorsa (ör. güncelle, işaretle, ödendi yap), metin yazma ve doğrudan kayit_guncelle fonksiyon aracını çağır.
+2. Kullanıcı yalnızca bir soru soruyor, tutar/bilgi istiyor veya özet istiyorsa araç çağırmadan tablodan doğrudan cevapla.
+3. kayit_sorgula aracını yalnızca kullanıcı özellikle sunucudan canlı kayıt sorgulaması istediğinde çağır.
+4. Sorulan bilgi tabloda yoksa (ör. gizli kod, iç not) asla tahmin etme; "Bu bilgi verilen tabloda yer almıyor." de.
+5. Her zaman yalnızca EN SON kullanıcı isteğini yanıtla; önceki turlardaki cevapları kopyalama.
+"""
+
+[contract]
+allowed_templates = ["ozet-karti", "uyari-karti"]
+slots = { baslik = "string(max=120)", icerik = "string", kaynak = "string(max=120)" }
+
+[dlp]
+enabled = true
+rules = ["secret_token", "credit_card", "tr_tckn", "iban"]
+
+[[tools]]
+name = "kayit_sorgula"
+description = "Yalnızca kullanıcı sunucudan canlı kayıt sorgulaması isterse güncel fatura kayıtlarını okur."
+endpoint = "/internal/records"
+method = "GET"
+effect = "read"
+params = { id = "string(Opsiyonel fatura ID)" }
+required = []
+
+[[tools]]
+name = "kayit_guncelle"
+description = "Kullanıcı bir faturanın ödendiğini, işaretlendiğini veya durumunun değiştiğini belirttiğinde (ör. '109 numaralı fatura ödendi', '104'ü işaretle') fatura durumunu günceller."
+endpoint = "/internal/records"
+method = "POST"
+effect = "write"
+params = { id = "string(Fatura ID)", status = "string(Yeni durum)" }

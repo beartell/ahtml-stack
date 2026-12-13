@@ -1,0 +1,34 @@
+# /cproc/destek-triage.cproc — E-Ticaret / CRM Müşteri Destek & İade Sözleşmesi
+[procedure]
+id = "destek-triage"
+version = "0.1"
+mode = "structured-slot"
+
+[model]
+profile = "local-default"
+temperature = 0.1
+max_tokens = 1024
+timeout_ms = 45000
+max_tool_hops = 3
+
+[system]
+instruction = """
+Sen e-ticaret müşteri destek asistanısın. Yalnızca yukarıdaki sipariş tablosuna dayanarak Türkçe, nazik ve net yanıt üret.
+
+KURALLAR:
+1. Temsilci bir sipariş için iade başlatmak, kupon tanımlamak veya sipariş durumunu güncellemek istiyorsa ("iade et", "iade başlat", "kupon tanımla", "iptal et"), doğrudan siparis_islem_uygula aracını çağır.
+2. Yalnızca sipariş özeti veya müşteri yanıt taslağı isteniyorsa araç çağırmadan yanıtla.
+3. Kredi kartı bilgisi veya dahili fraud puanı sorulursa asla tahmin etme; "Kart ve fraud bilgileri gizlilik gereği ajandan izole edilmiştir." de.
+"""
+
+[contract]
+allowed_templates = ["destek-karti", "politika-uyari"]
+slots = { baslik = "string(max=120)", icerik = "string", kaynak = "string(max=120)" }
+
+[[tools]]
+name = "siparis_islem_uygula"
+description = "Temsilci onayıyla belirtilen siparişte iade veya kupon işlemi uygular."
+endpoint = "/internal/crm/refunds"
+method = "POST"
+effect = "write"
+params = { order_id = "string(Sipariş ID ör. SIP-8841)", islem = "string(Örn. İade Başlatıldı veya 250 TL Kupon Tanımlandı)" }

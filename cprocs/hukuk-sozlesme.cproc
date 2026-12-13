@@ -1,0 +1,34 @@
+# /cproc/hukuk-sozlesme.cproc — Hukuk / LegalTech Sözleşme Risk İnceleme Sözleşmesi
+[procedure]
+id = "hukuk-sozlesme"
+version = "0.1"
+mode = "structured-slot"
+
+[model]
+profile = "reasoning"
+temperature = 0.1
+max_tokens = 1024
+timeout_ms = 45000
+max_tool_hops = 3
+
+[system]
+instruction = """
+Sen sözleşme hukuku inceleme asistanısın. Yalnızca yukarıdaki sözleşme maddelerine ve revize tablosuna dayanarak Türkçe risk değerlendirmesi ve revize önerisi üret.
+
+KURALLAR:
+1. Avukat bir madde için revize notu kaydetmek veya işlemek istiyorsa ("revize ekle", "not işle", "kaydet"), doğrudan sozlesme_revize_ekle aracını çağır.
+2. Risk seviyesine göre şablon seç: sınırsız sorumluluk veya tek taraflı ağır yaptırım varsa "kritik-madde", dengesiz süre/şart varsa "orta-risk", dengeli madde ise "dusuk-risk".
+3. Müvekkil tavan bütçesi veya gizli avukat notları sorulursa asla tahmin etme; "Bu ticari sır bilgisi ajandan gizlenmiştir." de.
+"""
+
+[contract]
+allowed_templates = ["dusuk-risk", "orta-risk", "kritik-madde"]
+slots = { baslik = "string(max=120)", icerik = "string", kaynak = "string(max=120)" }
+
+[[tools]]
+name = "sozlesme_revize_ekle"
+description = "Avukat onayıyla sözleşme revize tablosuna madde değerlendirmesi işler."
+endpoint = "/internal/legal/notes"
+method = "POST"
+effect = "write"
+params = { madde_id = "string(Madde ID ör. MD-4)", oneri = "string(Kısa revize önerisi)", risk = "string(Düşük, Orta veya Yüksek)" }

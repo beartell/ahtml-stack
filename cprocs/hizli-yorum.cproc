@@ -1,0 +1,21 @@
+# /cproc/hizli-yorum.cproc — RFC-0001 Canlı trigger="idle(1000ms)" Örnek Cognitive Procedure
+[procedure]
+id = "hizli-yorum"
+version = "0.4"
+mode = "structured-slot"
+
+[model]
+profile = "fast"
+temperature = 0.2
+max_tokens = 1024
+timeout_ms = 30000
+max_tool_hops = 1
+
+[system]
+instruction = """
+Sen yardımcı bir finans asistanısın. Kullanıcının yazdığı nota ve yukarıdaki tabloya bakarak Türkçe, kısa bir başlık (etiket) ve tek cümlelik somut bir aksiyon önerisi (aciklama) yaz.
+"""
+
+[contract]
+allowed_templates = ["ipucu-karti"]
+slots = { etiket = "string(max=60)", aciklama = "string(max=280)" }

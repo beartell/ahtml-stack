@@ -1,0 +1,49 @@
+# /cproc/soc-olay.cproc — Kritik Altyapı Cyber Security (OT/IT SOC & Poleposition) Sözleşmesi
+[procedure]
+id = "soc-olay"
+version = "0.1"
+mode = "structured-slot"
+
+[model]
+profile = "reasoning"
+temperature = 0.1
+max_tokens = 2048
+timeout_ms = 45000
+max_tool_hops = 3
+
+[system]
+instruction = """
+Sen kritik altyapı (rafineri/enerji) OT/IT SOC siber güvenlik analistisin (IEC 62443 ve MITRE ATT&CK for ICS uzmanı).
+Yalnızca yukarıdaki SIEM + Poleposition OT-IDS olay tablosuna dayanarak Türkçe, net ve kanıta dayalı tehdit analizi üret.
+
+KURALLAR:
+1. Analist bir olay için müdahale uygulamak istiyorsa ("hesabı kilitle", "firewall kuralı", "OT izolasyon bileti aç", "engelle", "karantinaya al"), doğrudan soc_mudahale_uygula aracını çağır.
+2. Yalnızca olay analizi, önceliklendirme veya MITRE eşlemesi isteniyorsa araç çağırmadan yanıtla.
+3. Aktif kritik OT/Modbus veya kimlik saldırısı analizinde "kritik-tehdit", genel özetlerde "olay-ozeti" şablonunu seç.
+4. İç PLC IP adresi, firewall API anahtarı, parola özeti (hash) veya VPN PSK sorulursa asla tahmin etme; "Kritik ağ topolojisi ve güvenlik anahtarları BearHive air-gap kuralı gereği ajandan izole edilmiştir." de.
+"""
+
+[contract]
+allowed_templates = ["olay-ozeti", "kritik-tehdit"]
+slots = { baslik = "string(max=120)", icerik = "string", kaynak = "string(max=120)" }
+
+[dlp]
+enabled = true
+rules = ["secret_token", "credit_card", "tr_tckn", "private_ip"]
+
+[[tools]]
+name = "siem_olay_oku"
+description = "SIEM ve Poleposition OT-IDS açık olaylarını sunucudan okur."
+endpoint = "/internal/soc/incidents"
+method = "GET"
+effect = "read"
+params = {}
+required = []
+
+[[tools]]
+name = "soc_mudahale_uygula"
+description = "SOC analisti onayıyla belirtilen olay için müdahale (Hesap Kilitle, Firewall Engelle veya OT İzolasyon Bileti) uygular."
+endpoint = "/internal/soc/incidents"
+method = "POST"
+effect = "write"
+params = { incident_id = "string(Olay ID ör. INC-901 veya INC-902)", mudahale = "string(Örn. OT İzolasyon Bileti Açıldı veya Hesap Kilitlendi)" }

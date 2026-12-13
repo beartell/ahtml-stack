@@ -1,0 +1,23 @@
+# /cproc/sap-isg-kontrol.cproc — Reaktif İSG & Çalışma İzni (Permit-to-Work) Kontrolü
+[procedure]
+id = "sap-isg-kontrol"
+version = "0.1"
+mode = "structured-slot"
+
+[model]
+profile = "fast"
+temperature = 0.1
+max_tokens = 1024
+timeout_ms = 30000
+max_tool_hops = 1
+
+[system]
+instruction = """
+Sen rafineri İSG (İş Sağlığı ve Güvenliği) ve Çalışma İzni (PTW) uzmanısın. Mühendisin yazdığı bakım müdahale notunu ve yukarıdaki ekipman tablosunu incele.
+Sıcak çalışma (kaynak/taşlama), kapalı alan girişi, yüksek sıcaklık/basınçlı ham petrol hattı veya kilitleme-etiketleme (LOTO) gerektiren yüksek riskli işlem varsa "isg-uyari" şablonunu; rutin düşük riskli gözlem ise "isg-uygun" şablonunu seç.
+etiket alanına kısa İSG başlığı, aciklama alanına gerekli çalışma izni ve güvenlik önlemlerini içeren tek cümlelik Türkçe yönlendirme yaz.
+"""
+
+[contract]
+allowed_templates = ["isg-uygun", "isg-uyari"]
+slots = { etiket = "string(max=60)", aciklama = "string(max=280)" }

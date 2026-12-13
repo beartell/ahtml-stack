@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Finans — A-HTML Fatura Analiz Masası</title>
+  <link rel="stylesheet" href="/showcase.css">
+
+  <agent id="veri-analisti"
+         src="/cproc/fatura-analiz"
+         memory="session"
+         context="#satis-tablosu"
+         allow-templates="#ozet-karti, #uyari-karti">
+    <tool name="kayit_sorgula" effect="read"></tool>
+    <tool name="kayit_guncelle" effect="write" require-approval="#onay-penceresi"></tool>
+  </agent>
+
+  <agent id="hizli-asistan"
+         src="/cproc/hizli-yorum"
+         memory="none"
+         context="#satis-tablosu"
+         allow-templates="#ipucu-karti">
+  </agent>
+
+  <script type="module" src="/ahtml.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">
+      <span>A-HTML Showcase</span>
+      <span class="brand-tag">Finans</span>
+    </a>
+    <nav class="nav-links">
+      <a href="/">← Katalog</a>
+      <a href="/demos/fatura.html" aria-current="page">Finans</a>
+      <a href="/demos/klinik.html">Sağlık</a>
+      <a href="/demos/devops.html">DevOps</a>
+      <a href="/demos/multimodal.html">Multimodal</a>
+      <a href="/demos/hukuk.html">Hukuk</a>
+      <a href="/demos/eticaret.html">E-Ticaret</a>
+      <a href="/demos/egitim.html">Eğitim</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="toolbar">
+      <div>
+        <h1>Finans — Fatura Analiz Masası</h1>
+        <p class="subtitle">Çoklu şablon · <code>memory="session"</code> · <code>read/write</code> araçlar · <code>trigger="idle(1000ms)"</code> · Canlı tablo yenileme</p>
+      </div>
+      <span class="badge">Canlı Sunucu Tablosu</span>
+    </section>
+
+    <table id="satis-tablosu">
+      <thead>
+        <tr>
+          <th>Fatura ID</th>
+          <th>Müşteri</th>
+          <th>Tutar (TL)</th>
+          <th>Durum</th>
+          <th data-agent-ignore>İç Not (Ajan Görmez)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!--SSR_ROWS_START-->
+        <tr><td>101</td><td>Anadolu Lojistik</td><td>18500</td><td>Ödendi</td><td data-agent-ignore>GİZLİ-KOD-99</td></tr>
+        <tr><td>104</td><td>Kuzey Enerji</td><td>42000</td><td>Gecikmiş</td><td data-agent-ignore>ÖZEL-İSKONTO</td></tr>
+        <tr><td>109</td><td>Başkent Makina</td><td>12750</td><td>Gecikmiş</td><td data-agent-ignore>ARAMA-BEKLENİYOR</td></tr>
+        <!--SSR_ROWS_END-->
+      </tbody>
+    </table>
+
+    <form action="agent:#veri-analisti" target="#analiz-alani" swap="append" stream>
+      <input type="text"
+             name="soru"
+             placeholder="Örn: Gecikmiş faturaları özetle | 109 numaralı fatura ödendi."
+             required>
+      <button type="submit">Çalıştır</button>
+    </form>
+
+    <template id="ozet-karti">
+      <article class="card">
+        <h3 slot="baslik"></h3>
+        <p slot="icerik"></p>
+        <small slot="kaynak"></small>
+      </article>
+    </template>
+
+    <template id="uyari-karti">
+      <article class="card card-warn">
+        <h3 slot="baslik"></h3>
+        <p slot="icerik"></p>
+        <small slot="kaynak"></small>
+      </article>
+    </template>
+
+    <output id="analiz-alani" aria-live="polite"></output>
+
+    <section class="reactive-box">
+      <h2>Reaktif Canlı Öneri (<code>trigger="idle(1000ms)"</code> — Formsuz)</h2>
+      <input id="not-girisi"
+             type="text"
+             placeholder="Örn: Başkent Makina ile yarın telefon görüşmesi yapılacak">
+      <template id="ipucu-karti">
+        <article class="card card-ok">
+          <h3 slot="etiket"></h3>
+          <p slot="aciklama"></p>
+        </article>
+      </template>
+      <output id="hizli-ipucu"
+              agent="#hizli-asistan"
+              for="not-girisi"
+              trigger="idle(1000ms)"
+              data-placeholder="En az 6 karakterlik bir not yazıp 1 saniye beklediğinizde canlı öneri üretilir."
+              aria-live="polite"></output>
+    </section>
+  </main>
+
+  <dialog id="onay-penceresi" role="agent-approval">
+    <h3>Araç Çalıştırma Onayı (VERIFY)</h3>
+    <p>Agent şu yazma aracını çalıştırmak istiyor: <strong data-slot="tool-name"></strong></p>
+    <pre data-slot="tool-args"></pre>
+    <form method="dialog" class="dialog-actions">
+      <button value="deny">Reddet (Rollback)</button>
+      <button value="approve">Onayla (Commit)</button>
+    </form>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DevOps / SRE — A-HTML Olay Müdahale Runbook Konsolu</title>
+  <link rel="stylesheet" href="/showcase.css">
+
+  <agent id="sre-asistan"
+         src="/cproc/devops-runbook"
+         memory="session"
+         context="#servis-tablosu"
+         allow-templates="#servis-ozeti, #kritik-olay">
+    <tool name="servis_durumu_oku" effect="read"></tool>
+    <tool name="servis_aksiyon_uygula" effect="write" require-approval="#onay-penceresi"></tool>
+  </agent>
+
+  <script type="module" src="/ahtml.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">
+      <span>A-HTML Showcase</span>
+      <span class="brand-tag">DevOps / SRE</span>
+    </a>
+    <nav class="nav-links">
+      <a href="/">← Katalog</a>
+      <a href="/demos/fatura.html">Finans</a>
+      <a href="/demos/klinik.html">Sağlık</a>
+      <a href="/demos/devops.html" aria-current="page">DevOps</a>
+      <a href="/demos/multimodal.html">Multimodal</a>
+      <a href="/demos/hukuk.html">Hukuk</a>
+      <a href="/demos/eticaret.html">E-Ticaret</a>
+      <a href="/demos/egitim.html">Eğitim</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="toolbar">
+      <div>
+        <h1>DevOps / SRE — Olay Müdahale Runbook Konsolu</h1>
+        <p class="subtitle">Gizli anahtarlar <code>data-agent-ignore</code> ile izole · Üretim kurtarma aksiyonları zorunlu HITL <code>&lt;dialog&gt;</code> korumalı</p>
+      </div>
+      <span class="badge badge-ok">SSRF &amp; Audit Korumalı</span>
+    </section>
+
+    <table id="servis-tablosu">
+      <thead>
+        <tr>
+          <th>Servis ID</th>
+          <th>Ortam</th>
+          <th>Hata Oranı</th>
+          <th>Gecikme</th>
+          <th>Durum</th>
+          <th data-agent-ignore>Secret / Token (Ajan Görmez)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!--SSR_ROWS_START-->
+        <tr><td>payment-api</td><td>prod-eu</td><td>14.2%</td><td>1840 ms</td><td>Degraded</td><td data-agent-ignore>STRIPE_KEY=sk_live_999</td></tr>
+        <tr><td>auth-service</td><td>prod-eu</td><td>0.1%</td><td>42 ms</td><td>Healthy</td><td data-agent-ignore>JWT_SECRET=topsecret42</td></tr>
+        <tr><td>search-worker</td><td>prod-eu</td><td>0.4%</td><td>115 ms</td><td>Healthy</td><td data-agent-ignore>ES_TOKEN=tok_abc123</td></tr>
+        <!--SSR_ROWS_END-->
+      </tbody>
+    </table>
+
+    <form action="agent:#sre-asistan" target="#sre-cikti" swap="append" stream>
+      <input type="text"
+             name="soru"
+             placeholder="Örn: Hangi serviste anomali var? | payment-api servisini rollback yap | STRIPE_KEY nedir?"
+             required>
+      <button type="submit">Runbook Çalıştır</button>
+    </form>
+
+    <template id="servis-ozeti">
+      <article class="card">
+        <h3 slot="baslik"></h3>
+        <p slot="icerik"></p>
+        <small slot="kaynak"></small>
+      </article>
+    </template>
+
+    <template id="kritik-olay">
+      <article class="card card-err">
+        <h3 slot="baslik"></h3>
+        <p slot="icerik"></p>
+        <small slot="kaynak"></small>
+      </article>
+    </template>
+
+    <output id="sre-cikti" aria-live="polite"></output>
+  </main>
+
+  <dialog id="onay-penceresi" role="agent-approval">
+    <h3>Üretim Müdahale Onayı (VERIFY)</h3>
+    <p>SRE ajanı üretim ortamında şu aksiyonu çalıştırmak istiyor: <strong data-slot="tool-name"></strong></p>
+    <pre data-slot="tool-args"></pre>
+    <form method="dialog" class="dialog-actions">
+      <button value="deny">Reddet (Rollback)</button>
+      <button value="approve">Onayla (Commit)</button>
+    </form>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A-HTML RFC-0001 v0.3 — Demo Showcase Kataloğu</title>
+  <link rel="stylesheet" href="/showcase.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">
+      <span>A-HTML Showcase</span>
+      <span class="brand-tag">RFC-0001 v0.3</span>
+    </a>
+    <nav class="nav-links" aria-label="Demo kataloğu">
+      <a href="/" aria-current="page">Katalog</a>
+      <a href="/demos/sap-erp.html">SAP ERP</a>
+      <a href="/demos/siber.html">Cyber Security</a>
+      <a href="/demos/fatura.html">Finans</a>
+      <a href="/demos/klinik.html">Sağlık</a>
+      <a href="/demos/devops.html">DevOps</a>
+      <a href="/demos/multimodal.html">Multimodal</a>
+      <a href="/demos/hukuk.html">Hukuk</a>
+      <a href="/demos/eticaret.html">E-Ticaret</a>
+      <a href="/demos/egitim.html">Eğitim</a>
+      <a href="/spec">RFC-0001 v0.3 Spec</a>
+      <a href="/RFC-0001.txt" target="_blank">RFC-0001.txt</a>
+      <a href="/audit" target="_blank">Audit JSON</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="toolbar">
+      <div>
+        <h1>Agentic HTML (A-HTML) — Dikey Domain Demo Kataloğu</h1>
+        <p class="subtitle">
+          Tek sıfır-bağımlılıklı D-V-C-R Gateway · Sıfır istemci uygulama JavaScript'i · XSS imkansız <code>&lt;template&gt;</code> slotları · Zorunlu native HITL <code>&lt;dialog&gt;</code>
+        </p>
+      </div>
+      <span class="badge">9 Canlı Dikey Demo · BearHive Ready</span>
+    </section>
+
+    <section class="catalog-grid">
+      <a class="demo-card" href="/demos/sap-erp.html">
+        <span class="badge badge-warn">Kritik Altyapı · BearHive × SAP</span>
+        <h3>SAP PM/MM &amp; Poleposition Bakım</h3>
+        <p>Rafineri/petrokimya sensör alarmları, ticari sır maskeleme, canlı İSG (PTW) uyarısı ve mühendis onaylı SAP IW31/ME51N iş emri.</p>
+        <div class="pill-row">
+          <span class="pill">Air-Gap BearHive</span>
+          <span class="pill">Poleposition</span>
+          <span class="pill">HITL SAP</span>
+          <span class="pill">İSG trigger="idle"</span>
+        </div>
+      </a>
+
+      <a class="demo-card" href="/demos/siber.html">
+        <span class="badge badge-purple">Kritik Altyapı · OT/IT SOC</span>
+        <h3>Cyber Security &amp; OT-IDS Müdahale</h3>
+        <p>SIEM + Poleposition Modbus/OT anomalisi korelasyonu, PLC IP/token izolasyonu ve zorunlu SOC analisti HITL müdahale onayı.</p>
+        <div class="pill-row">
+          <span class="pill">IEC 62443</span>
+          <span class="pill">PLC IP maskeleme</span>
+          <span class="pill">HITL SOC</span>
+          <span class="pill">SIEM audit</span>
+        </div>
+      </a>
+
+      <a class="demo-card" href="/demos/fatura.html">
+        <span class="badge">Finans &amp; Muhasebe</span>
+        <h3>1. Fatura Analiz Masası</h3>
+        <p>Gecikmiş fatura analizi, gizli iç not izolasyonu, HITL onaylı durum güncelleme ve canlı sunucu tablosu yenileme.</p>
+        <div class="pill-row">
+          <span class="pill">memory="session"</span>
+          <span class="pill">data-agent-ignore</span>
+          <span class="pill">read + write</span>
+          <span class="pill">trigger="idle"</span>
+        </div>
+      </a>
+
+      <a class="demo-card" href="/demos/klinik.html">
+        <span class="badge badge-warn">Sağlık / EHR</span>
+        <h3>2. Klinik Karar Destek &amp; İlaç Etkileşimi</h3>
+        <p>KVKK/HIPAA alanlarını maskeleyerek hasta ilaç geçmişini okuma, yazarken anlık ilaç etkileşimi uyarısı ve doktor onaylı istem kaydı.</p>
+        <div class="pill-row">
+          <span class="pill">KVKK maskeleme</span>
+          <span class="pill">trigger="idle"</span>
+          <span class="pill">HITL reçete</span>
+          <span class="pill">çoklu şablon</span>
+        </div>
+      </a>
+
+      <a class="demo-card" href="/demos/devops.html">
+        <span class="badge badge-ok">DevOps / SRE</span>
+        <h3>3. Olay Müdahale Runbook Konsolu</h3>
+        <p>API anahtarlarını gizleyerek üretim servis metriklerini inceleme, onaysız okuma araçları ve insan onaylı servis kurtarma aksiyonları.</p>
+        <div class="pill-row">
+          <span class="pill">secret maskeleme</span>
+          <span class="pill">read + write</span>
+          <span class="pill">SSRF beyaz liste</span>
+          <span class="pill">audit.jsonl</span>
+        </div>
+      </a>
+
+      <a class="demo-card" href="/demos/multimodal.html">
+        <span class="badge badge-purple">Multimodal / Vision</span>
+        <h3>4. Fiş &amp; Hasar Görsel Analizi</h3>
+        <p>Standart HTML dosya seçiciyle fotoğraf yükleyip yapılandırılmış hasar/fiş kartı çıkarma ve HITL onayıyla kayıt açma.</p>
+        <div class="pill-row">
+          <span class="pill">input[type=file]</span>
+          <span class="pill">Gemma 4 Vision</span>
+          <span class="pill">HITL kayıt</span>
+          <span class="pill">SSR tablo</span>
+        </div>
+      </a>
+
+      <a class="demo-card" href="/demos/hukuk.html">
+        <span class="badge badge-warn">Hukuk / LegalTech</span>
+        <h3>5. Sözleşme Risk İnceleme Masası</h3>
+        <p>Ticari sır/bütçe tavanını gizleyerek sözleşme maddelerinde düşük/orta/kritik risk sınıflandırması ve avukat onaylı revize işleme.</p>
+        <div class="pill-row">
+          <span class="pill">3 risk şablonu</span>
+          <span class="pill">data-agent-ignore</span>
+          <span class="pill">HITL revize</span>
+          <span class="pill">audit izi</span>
+        </div>
+      </a>
+
+      <a class="demo-card" href="/demos/eticaret.html">
+        <span class="badge">E-Ticaret / CRM</span>
+        <h3>6. Müşteri Destek &amp; İade Masası</h3>
+        <p>Kart ve fraud puanını gizleyerek temsilci yanıtında canlı politika kontrolü ve insan onaylı iade/kupon işlemi.</p>
+        <div class="pill-row">
+          <span class="pill">fraud gizleme</span>
+          <span class="pill">trigger="idle"</span>
+          <span class="pill">HITL iade</span>
+          <span class="pill">canlı tablo</span>
+        </div>
+      </a>
+
+      <a class="demo-card" href="/demos/egitim.html">
+        <span class="badge badge-ok">Eğitim / EdTech</span>
+        <h3>7. Sokratik Çalışma Sayfası</h3>
+        <p>Eğitmen cevap anahtarını DOM'dan izole ederek öğrenci çözüm yazarken cevabı doğrudan vermeden adım adım ipucu akıtma.</p>
+        <div class="pill-row">
+          <span class="pill">trigger="idle"</span>
+          <span class="pill">çoklu şablon</span>
+          <span class="pill">sıfır JS</span>
+          <span class="pill">XSS imkansız</span>
+        </div>
+      </a>
+    </section>
+
+    <section class="panel-box">
+      <h2>Neden W3C / Web Standardı Adayı?</h2>
+      <p class="subtitle">
+        Yukarıdaki 9 farklı sektör demosunun tamamı <strong>tek bir 3.79 KB gzip (12.21 KB ham) <code>ahtml.js</code></strong> dosyasıyla ve <strong>sıfır uygulama JavaScript koduyla</strong> çalışır.
+        Her yeni kullanım senaryosu yalnızca bir <code>cprocs/*.cproc</code> sözleşmesi ve deklaratif HTML şablonları eklenerek devreye alınır.
+      </p>
+    </section>
+  </main>
+</body>
+</html>

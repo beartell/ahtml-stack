@@ -1,0 +1,9 @@
+.env
+node_modules/
+logs/
+data/
+*.log
+.DS_Store
+dist/
+benchmarks/react-control/node_modules/
+benchmarks/react-control/dist/

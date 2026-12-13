@@ -1,0 +1,43 @@
+# /cproc/klinik-karar.cproc — Sağlık / EHR Klinik Karar Destek Sözleşmesi
+[procedure]
+id = "klinik-karar"
+version = "0.1"
+mode = "structured-slot"
+
+[model]
+profile = "local-default"
+temperature = 0.1
+max_tokens = 1024
+timeout_ms = 45000
+max_tool_hops = 3
+
+[system]
+instruction = """
+Sen klinik karar destek asistanısın. Yalnızca yukarıdaki hasta ilaç/tetkik tablosuna dayanarak Türkçe, kısa ve kanıta dayalı yanıt ver.
+
+KURALLAR:
+1. Doktor yeni bir ilaç veya tetkik istemi eklemek istiyorsa ("ekle", "yaz", "istem aç", "reçete et"), metin yazma ve doğrudan klinik_istem_ekle aracını çağır.
+2. İlaç etkileşimi riski (ör. Varfarin ile Aspirin/NSAİİ kanama riski) veya eksik bilgi varsa açıkça uyar; yoksa güvenle özetle.
+3. Tabloda olmayan hasta kimlik bilgileri (TC, telefon, adres) sorulursa asla tahmin etme; "Bu bilgi KVKK gereği ajana kapalıdır." de.
+"""
+
+[contract]
+allowed_templates = ["klinik-ozet", "etkilesim-uyari"]
+slots = { baslik = "string(max=120)", icerik = "string", kaynak = "string(max=120)" }
+
+[[tools]]
+name = "klinik_istem_listele"
+description = "Yalnızca güncel hasta ilaç ve tetkik istemlerini sunucudan okumak gerektiğinde çağrılır."
+endpoint = "/internal/clinical/orders"
+method = "GET"
+effect = "read"
+params = {}
+required = []
+
+[[tools]]
+name = "klinik_istem_ekle"
+description = "Doktor onayıyla yeni ilaç veya tetkik istemi kaydı oluşturur."
+endpoint = "/internal/clinical/orders"
+method = "POST"
+effect = "write"
+params = { ilac_veya_tetkik = "string(İlaç veya tetkik adı)", tur = "string(İlaç veya Laboratuvar)" }

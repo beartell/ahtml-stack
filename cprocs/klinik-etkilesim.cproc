@@ -1,0 +1,23 @@
+# /cproc/klinik-etkilesim.cproc — Reaktif İlaç Etkileşimi Kontrolü (trigger="idle")
+[procedure]
+id = "klinik-etkilesim"
+version = "0.1"
+mode = "structured-slot"
+
+[model]
+profile = "fast"
+temperature = 0.1
+max_tokens = 1024
+timeout_ms = 30000
+max_tool_hops = 1
+
+[system]
+instruction = """
+Sen klinik farmakoloji asistanısın. Doktorun yazdığı yeni ilaç notunu yukarıdaki hastanın mevcut ilaç tablosuyla karşılaştır.
+Kanama veya ciddi etkileşim riski varsa (ör. Varfarin + Aspirin/İbuprofen/NSAİİ) "etkilesim-alarm" şablonunu, belirgin risk yoksa "guvenli-kart" şablonunu seç.
+etiket alanına kısa başlık, aciklama alanına tek cümlelik net klinik değerlendirme yaz.
+"""
+
+[contract]
+allowed_templates = ["guvenli-kart", "etkilesim-alarm"]
+slots = { etiket = "string(max=60)", aciklama = "string(max=280)" }

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eğitim (EdTech) — A-HTML Sokratik Çalışma Sayfası</title>
+  <link rel="stylesheet" href="/showcase.css">
+
+  <agent id="sokratik-asistan"
+         src="/cproc/sokratik-egitmen"
+         memory="none"
+         context="#problem-alani"
+         allow-templates="#ipucu-karti, #dogru-yaklasim">
+  </agent>
+
+  <script type="module" src="/ahtml.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">
+      <span>A-HTML Showcase</span>
+      <span class="brand-tag">Eğitim / EdTech</span>
+    </a>
+    <nav class="nav-links">
+      <a href="/">← Katalog</a>
+      <a href="/demos/fatura.html">Finans</a>
+      <a href="/demos/klinik.html">Sağlık</a>
+      <a href="/demos/devops.html">DevOps</a>
+      <a href="/demos/multimodal.html">Multimodal</a>
+      <a href="/demos/hukuk.html">Hukuk</a>
+      <a href="/demos/eticaret.html">E-Ticaret</a>
+      <a href="/demos/egitim.html" aria-current="page">Eğitim</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="toolbar">
+      <div>
+        <h1>Eğitim — Sokratik Çalışma Sayfası</h1>
+        <p class="subtitle">Saf HTML ders sayfası · Eğitmen cevap anahtarı <code>data-agent-ignore</code> ile izole · Yazarken canlı Sokratik yönlendirme</p>
+      </div>
+      <span class="badge badge-ok">Sıfır İstemci JS · XSS İmkansız</span>
+    </section>
+
+    <article id="problem-alani" class="doc-excerpt">
+      <p><strong>Alıştırma — İki Sayı Toplamı (Two Sum):</strong> Sırasız bir tam sayı dizisinde toplamı hedef sayıya (<code>target</code>) eşit olan iki elemanın indekslerini <code>O(n)</code> zaman karmaşıklığında bulan algoritmanın yaklaşımını kendi cümlelerinizle açıklayın.</p>
+      <p data-agent-ignore><em>[Eğitmen Cevap Anahtarı — Ajan Görmez]: Hash Map kullanarak her eleman için (target - x) tamamlayıcısını O(1) sürede kontrol et.</em></p>
+    </article>
+
+    <section class="reactive-box">
+      <h2>Çözüm Yaklaşımınızı Yazın (<code>trigger="idle(1200ms)"</code>)</h2>
+      <textarea id="ogrenci-cozumu"
+                placeholder="Örn: İç içe iki for döngüsü kurup tüm çiftleri toplarım... (veya bir sözlük/Hash Map yaklaşımı yazın)"></textarea>
+
+      <template id="ipucu-karti">
+        <article class="card card-tip">
+          <h3 slot="baslik"></h3>
+          <p slot="ipucu"></p>
+        </article>
+      </template>
+
+      <template id="dogru-yaklasim">
+        <article class="card card-ok">
+          <h3 slot="baslik"></h3>
+          <p slot="ipucu"></p>
+        </article>
+      </template>
+
+      <output id="egitmen-cikti"
+              agent="#sokratik-asistan"
+              for="ogrenci-cozumu"
+              trigger="idle(1200ms)"
+              data-placeholder="Yaklaşımınızı yazıp 1.2 saniye beklediğinizde Sokratik eğitmen adım adım ipucu verir."
+              aria-live="polite"></output>
+    </section>
+  </main>
+</body>
+</html>
