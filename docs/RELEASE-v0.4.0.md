@@ -1,4 +1,4 @@
-# A-HTML & Cognitive Web Stack `v0.4.0` — Enterprise Air-Gap Pilot (RFC-0001)
+# A-HTML & Cognitive Web Stack `v0.4.0` — Enterprise Air-Gap Pilot (`RFC-0001 v0.4`)
 
 > **In the 1990s, `<form>` made client–server data exchange a native part of HTML without JavaScript.**
 > **A-HTML (`RFC-0001`)** makes **Human + AI Co-Work Surfaces** (ERP/SAP, OT/IT SOC, EHR, Finance, DevOps, Legal) a native part of standard HTML5, CSS, and HTTP/SSE — with **zero external dependencies**, **structural XSS impossibility**, **two-layer privacy**, and **cryptographically signed HITL approvals**.
@@ -19,13 +19,13 @@
   - `deploy/ahtml-gateway.service`: Hardened `systemd` unit (`User=ahtml`, `NoNewPrivileges=true`, `ProtectSystem=strict`, restricted `ReadWritePaths`).
   - `deploy/Dockerfile`: Offline/Air-Gap compatible container image that **never runs `npm install`**, supports private base-image mirrors (`ARG BASE_IMAGE`), runs non-root, and includes a Node-native `/health` `HEALTHCHECK`.
   - `deploy/build-airgap-bundle.sh`: Produces a minimal, SHA-256 verified runtime tarball (`ahtml-stack-airgap-v0.4.tar.gz`).
-- **Built-in Spec & 16-Page RFC-0001 Routes:**
-  - `GET /spec` serves the interactive RFC-0001 Archive & Spec Reader (`public/spec.html`).
+- **Built-in Spec & 16-Page `RFC-0001 v0.4` Routes:**
+  - `GET /spec` serves the interactive `RFC-0001 v0.4` Archive & Spec Reader (`public/spec.html`).
   - `GET /RFC-0001.txt` serves the complete 16-page IETF-style plain-text specification (`docs/RFC-0001.txt`, `text/plain; charset=utf-8`).
 
 ---
 
-## RFC-0001 v0.3 Security Shield (Included)
+## RFC-0001 Security Shield (Included)
 
 - **Structural XSS Impossibility:** `public/ahtml.js` (`12.21 KB` raw / `3.79 KB` gzip) contains **zero** executable `innerHTML`, `outerHTML`, `insertAdjacentHTML`, or `eval` calls. All model outputs stream exclusively into pre-authored `<template>` `[slot]` nodes via `textContent`.
 - **Two-Layer Privacy (Browser Wall + Server DLP):** `[data-agent-ignore]` strips sensitive DOM cells before leaving the browser; `src/dlp.mjs` deterministically redacts Turkish national IDs (`tr_tckn` mod-10), Luhn credit cards, Turkish IBANs, JWT/Bearer/API secrets, and opt-in OT private IPs (`RFC 1918`) before LLM invocation. Audit logs store only rule counters (`dlp_redactions`), never raw secrets.
@@ -65,7 +65,7 @@ Reproducible via `node benchmarks/compare.mjs` (`Apple M4 · Node v26.8.1 · 100
 
 | Artifact | Size | SHA-256 |
 | :--- | :--- | :--- |
-| `ahtml-stack-airgap-v0.4.tar.gz` | **100.5 KB** (`102,879` bytes) | `4640f54dbd17b5810861e1c543b9cda2aa9c8119796bfcf6ae8b05a4db27736a` |
+| `ahtml-stack-airgap-v0.4.tar.gz` | **101.1 KB** (`103,476` bytes) | `c5cde101b6de7ea8a8bb1b2e8f6d8671580d2bcd07ad1a4101eaeb4d6add69d9` |
 
 Verify and run in an offline / air-gapped environment (requires only Node.js `>= 22` — **no `npm install`**, **no internet access**):
 

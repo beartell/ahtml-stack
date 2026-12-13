@@ -4,11 +4,11 @@ Category: Experimental                                     December 2026
 ISSN: 0000-0000                                 https://www.beartell.com
 
 
-        Agentic HTML (A-HTML) and the Cognitive Web Stack (v0.3)
+        Agentic HTML (A-HTML) and the Cognitive Web Stack (v0.4)
 
 Abstract
 
-   This document specifies Agentic HTML (A-HTML) version 0.3 and the
+   This document specifies Agentic HTML (A-HTML) version 0.4 and the
    four-layer Cognitive Web Stack.  A-HTML integrates probabilistic
    Large Language Models (LLMs) directly into standard HTML5, CSS, and
    HTTP/SSE hypermedia without client-side application JavaScript,
@@ -18,12 +18,13 @@ Abstract
    Cognitive Procedure (.cproc) contract format, and the Draft-Verify-
    Commit/Rollback (D-V-C-R) transactional wire protocol.  To support
    regulated and air-gapped enterprise environments (ERP/SAP, OT/IT
-   SOC, EHR, Legal, Finance), version 0.3 mandates structural XSS
+   SOC, EHR, Legal, Finance), version 0.4 mandates structural XSS
    impossibility via textContent-only <template> slots, two-layer
    privacy protection (client data-agent-ignore and server-side DLP),
    cryptographically signed Human-in-the-Loop (HITL) approvals via
-   HMAC-SHA256, idempotent write execution with partial-commit
-   semantics, and deterministic pre-execution tool argument validation.
+   HMAC-SHA256, zero-dependency OIDC/JWKS (RS256) authentication,
+   persistent SQLite idempotency keys with partial-commit semantics,
+   and deterministic pre-execution tool argument validation.
 
 Status of This Memo
 
@@ -57,7 +58,7 @@ Copyright Notice
 
 Beartell A-HTML WG            Experimental                      [Page 1]
 
-RFC 0001               Agentic HTML (A-HTML) v0.3          December 2026
+RFC 0001               Agentic HTML (A-HTML) v0.4          December 2026
 
 
 Table of Contents
@@ -91,7 +92,7 @@ Table of Contents
        8.1.  Structural XSS Impossibility ........................... 13
        8.2.  Two-Layer Privacy (Client Wall + Server DLP) ........... 13
        8.3.  Cryptographic HITL Approval Binding (HMAC-SHA256) ...... 14
-       8.4.  SSRF Allowlist, Session Isolation, and Audit Trail ..... 14
+       8.4.  OIDC/JWKS (RS256), SSRF Allowlist, and Audit Trail ..... 14
    9.  Reference Implementation and Verified Benchmarks ............. 15
    10. Ecosystem Positioning ........................................ 15
    11. IANA and HTTP Header Considerations .......................... 15
@@ -116,7 +117,7 @@ Table of Contents
 
 Beartell A-HTML WG            Experimental                      [Page 2]
 
-RFC 0001               Agentic HTML (A-HTML) v0.3          December 2026
+RFC 0001               Agentic HTML (A-HTML) v0.4          December 2026
 
 
 1.  Introduction
@@ -175,7 +176,7 @@ RFC 0001               Agentic HTML (A-HTML) v0.3          December 2026
 
 Beartell A-HTML WG            Experimental                      [Page 3]
 
-RFC 0001               Agentic HTML (A-HTML) v0.3          December 2026
+RFC 0001               Agentic HTML (A-HTML) v0.4          December 2026
 
 
 3.  Architectural Overview
@@ -234,7 +235,7 @@ RFC 0001               Agentic HTML (A-HTML) v0.3          December 2026
 
 Beartell A-HTML WG            Experimental                      [Page 4]
 
-RFC 0001               Agentic HTML (A-HTML) v0.3          December 2026
+RFC 0001               Agentic HTML (A-HTML) v0.4          December 2026
 
 
 3.2.  Front-Door A-HTML vs. Back-Door MCP (7-Step Flow)
@@ -293,7 +294,7 @@ RFC 0001               Agentic HTML (A-HTML) v0.3          December 2026
 
 Beartell A-HTML WG            Experimental                      [Page 5]
 
-RFC 0001               Agentic HTML (A-HTML) v0.3          December 2026
+RFC 0001               Agentic HTML (A-HTML) v0.4          December 2026
 
 
 4.  A-HTML Declarative Markup Vocabulary
@@ -352,7 +353,7 @@ RFC 0001               Agentic HTML (A-HTML) v0.3          December 2026
 
 Beartell A-HTML WG            Experimental                      [Page 6]
 
-RFC 0001               Agentic HTML (A-HTML) v0.3          December 2026
+RFC 0001               Agentic HTML (A-HTML) v0.4          December 2026
 
 
 4.2.  DOM Context Capture and Privacy Wall
@@ -381,7 +382,7 @@ RFC 0001               Agentic HTML (A-HTML) v0.3          December 2026
    target <output> element via data-agent-state and
    data-agent-confidence attributes:
 
-   Conceptual Selector     Attribute Selector (v0.3)          Meaning
+   Conceptual Selector     Attribute Selector (v0.4)          Meaning
    ----------------------  ---------------------------------  -------
    :thinking               [data-agent-state="thinking"]      Awaiting
    :streaming              [data-agent-state="streaming"]     Flowing
@@ -411,7 +412,7 @@ RFC 0001               Agentic HTML (A-HTML) v0.3          December 2026
 
 Beartell A-HTML WG            Experimental                      [Page 7]
 
-RFC 0001               Agentic HTML (A-HTML) v0.3          December 2026
+RFC 0001               Agentic HTML (A-HTML) v0.4          December 2026
 
 
 5.  Cognitive Procedure (.cproc) Contract Format
@@ -424,7 +425,7 @@ RFC 0001               Agentic HTML (A-HTML) v0.3          December 2026
 
       [procedure]
       id = "sap-bakim"             # Unique URL slug (/cproc/{id})
-      version = "0.3"              # Semantic contract version
+      version = "0.4"              # Semantic contract version
       mode = "structured-slot"     # "structured-slot" | "text"
 
       [model]
@@ -470,7 +471,7 @@ RFC 0001               Agentic HTML (A-HTML) v0.3          December 2026
 
 Beartell A-HTML WG            Experimental                      [Page 8]
 
-RFC 0001               Agentic HTML (A-HTML) v0.3          December 2026
+RFC 0001               Agentic HTML (A-HTML) v0.4          December 2026
 
 
 6.  The D-V-C-R Transactional Wire Protocol
@@ -518,7 +519,7 @@ RFC 0001               Agentic HTML (A-HTML) v0.3          December 2026
             |                | tool result
             +----------------+ (back to DRAFT within max_tool_hops)
 
-   Failure Transition Rule (v0.3):
+   Failure Transition Rule (v0.4):
    If an error, timeout, or VERIFY failure occurs AFTER one or more
    effect="write" tools have succeeded (executedWrites.length > 0),
    the Gateway MUST transition to [PARTIAL-COMMIT] rather than
@@ -529,7 +530,7 @@ RFC 0001               Agentic HTML (A-HTML) v0.3          December 2026
 
 Beartell A-HTML WG            Experimental                      [Page 9]
 
-RFC 0001               Agentic HTML (A-HTML) v0.3          December 2026
+RFC 0001               Agentic HTML (A-HTML) v0.4          December 2026
 
 
 6.2.  Procedure Invocation (POST /cproc/{id})
@@ -588,7 +589,7 @@ RFC 0001               Agentic HTML (A-HTML) v0.3          December 2026
 
 Beartell A-HTML WG            Experimental                     [Page 10]
 
-RFC 0001               Agentic HTML (A-HTML) v0.3          December 2026
+RFC 0001               Agentic HTML (A-HTML) v0.4          December 2026
 
 
 6.4.  HITL Decision Endpoint
@@ -623,16 +624,16 @@ RFC 0001               Agentic HTML (A-HTML) v0.3          December 2026
 
    Distributed enterprise writes (SAP IW31, ERP ledgers, SOC firewall
    blocks) cannot be trivially rolled back once committed remotely.
-   Version 0.3 enforces two mandatory safeguards:
+   Version 0.4 enforces two mandatory safeguards:
 
-   1. Deterministic Idempotency Key:
+   1. Persistent Deterministic Idempotency Key:
       Every effect="write" execution MUST transmit:
         - HTTP REST:  Header "X-Idempotency-Key: <tx_id>:<call_id>"
         - MCP Call:   params._meta.idempotencyKey = "<tx_id>:<call_id>"
-      Reference backends MUST deduplicate repeated keys (at least a
-      bounded in-memory window of 1000 keys in v0.3; persistent storage
-      RECOMMENDED for v0.4+) and return the original result without
-      creating duplicate records.
+      Reference backends MUST persist keys in durable storage (SQLite
+      idempotency_keys with configurable 24h IDEMPOTENCY_TTL_MS in
+      v0.4) so replays across process or database restarts return the
+      original result without creating duplicate records.
 
    2. Partial-Commit Event:
       If one or more write tools succeeded (executedWrites.length > 0)
@@ -647,7 +648,7 @@ RFC 0001               Agentic HTML (A-HTML) v0.3          December 2026
 
 Beartell A-HTML WG            Experimental                     [Page 11]
 
-RFC 0001               Agentic HTML (A-HTML) v0.3          December 2026
+RFC 0001               Agentic HTML (A-HTML) v0.4          December 2026
 
 
 7.  Streaming Parsing, VERIFY, and 1-Hop Self-Repair
@@ -706,7 +707,7 @@ RFC 0001               Agentic HTML (A-HTML) v0.3          December 2026
 
 Beartell A-HTML WG            Experimental                     [Page 12]
 
-RFC 0001               Agentic HTML (A-HTML) v0.3          December 2026
+RFC 0001               Agentic HTML (A-HTML) v0.4          December 2026
 
 
 8.  Security Considerations
@@ -765,7 +766,7 @@ RFC 0001               Agentic HTML (A-HTML) v0.3          December 2026
 
 Beartell A-HTML WG            Experimental                     [Page 13]
 
-RFC 0001               Agentic HTML (A-HTML) v0.3          December 2026
+RFC 0001               Agentic HTML (A-HTML) v0.4          December 2026
 
 
 8.3.  Cryptographic HITL Approval Binding (HMAC-SHA256)
@@ -799,50 +800,47 @@ RFC 0001               Agentic HTML (A-HTML) v0.3          December 2026
       expires_at; (c) matching SSO actor identity; and (d) constant-
       time signature comparison via crypto.timingSafeEqual.
 
-8.4.  SSRF Allowlist, Session Isolation, and Audit Trail
+8.4.  OIDC/JWKS (RS256), SSRF Allowlist, and Audit Trail
 
+   - Zero-Dependency OIDC/JWKS (v0.4, src/oidc-auth.mjs):  Under
+     AUTH_MODE=oidc, Gateways MUST verify Authorization: Bearer JWTs
+     using built-in RSA-SHA256 against OIDC_JWKS_PATH (Air-Gap file)
+     or cached OIDC_JWKS_URL, enforcing alg="RS256" (rejecting none
+     and HS256), exp, nbf, iss, and aud; rejecting invalid/missing
+     tokens with 401 and binding HITL actors solely to verified JWT
+     claims (ignoring X-Forwarded-User spoofing).
    - SSRF Protection:  Both transport="http" (tool-executor.mjs) and
      transport="mcp" (mcp-client.mjs) MUST validate resolved tool URLs
      against TOOL_ALLOWED_ORIGINS before issuing outbound requests.
-   - Actor Propagation:  Authenticated SSO actor and approver
-     identities are forwarded via X-AHTML-Actor and X-AHTML-Approved-By
-     headers to downstream ERP/SIEM systems.
-   - Immutable Audit Trail:  Every completed transaction appends a
-     serialized JSONL record to logs/audit.jsonl (and optionally fires
-     a non-blocking SIEM/OpenTelemetry webhook via AUDIT_WEBHOOK_URL)
-     containing tx_id, procedure, outcome, actor, approved_by,
-     approval_verified, args_sha256, dlp_redactions, and latency_ms.
-
-
-
-
-
-
-
-
+   - Actor Propagation & Audit Trail:  Authenticated actor and
+     approver identities propagate via X-AHTML-Actor and
+     X-AHTML-Approved-By.  Every transaction appends JSONL to
+     logs/audit.jsonl (and optional AUDIT_WEBHOOK_URL) with tx_id,
+     outcome, actor, approved_by, approval_verified, args_sha256,
+     dlp_redactions, and latency_ms.
 
 
 Beartell A-HTML WG            Experimental                     [Page 14]
 
-RFC 0001               Agentic HTML (A-HTML) v0.3          December 2026
+RFC 0001               Agentic HTML (A-HTML) v0.4          December 2026
 
 
 9.  Reference Implementation and Verified Benchmarks
 
-   The Beartell reference implementation (ahtml-stack, v0.3) runs on
+   The Beartell reference implementation (ahtml-stack, v0.4.0) runs on
    Node.js 20+ (tested on Node v26.8.1, Apple M4, darwin/arm64) with
    zero external dependencies (dependencies: {}, devDependencies: {}),
-   SQLite WAL persistence (node:sqlite), 9 vertical demos (13 .cproc
-   contracts), and 45/45 passing unit/integration tests (~574 ms).
-   Live local inference was verified on llama.cpp with both
-   LFM3-Omni-2B-GGUF and gemma-4-E4B-it-GGUF (Vision) without modifying
-   a single line of HTML or client JS.
+   SQLite WAL persistence (node:sqlite, incl. idempotency_keys), OIDC
+   RS256 auth, Air-Gap deploy kit (100.5 KB full bundle), 9 vertical
+   demos (13 .cproc contracts), and 51/51 passing tests (~565 ms).
+   Live local inference was verified on llama.cpp with LFM3-Omni-2B
+   and gemma-4-E4B-it (Vision) with zero HTML or client JS changes.
 
    Reproducible 8-Metric Comparison (same 5-feature Invoice HITL screen
    against minimal React 19 + Vite 6 + Express 5, 100 runs, 0 ms Mock
    LLM; command: node benchmarks/compare.mjs):
 
-   Metric                     A-HTML (v0.3)       React+Vite+Express
+   Metric                     A-HTML (v0.4)       React+Vite+Express
    -------------------------  ------------------  ---------------------
    App Code (LoC)             157 (0 client JS)   525 (246c + 279s)
    npm Dependencies           0 packages          5 direct / 178 total
@@ -883,7 +881,7 @@ RFC 0001               Agentic HTML (A-HTML) v0.3          December 2026
 
 Beartell A-HTML WG            Experimental                     [Page 15]
 
-RFC 0001               Agentic HTML (A-HTML) v0.3          December 2026
+RFC 0001               Agentic HTML (A-HTML) v0.4          December 2026
 
 
 12.  References

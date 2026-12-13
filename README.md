@@ -1,108 +1,104 @@
-# A-HTML Stack (RFC-0001 v0.3)
+# A-HTML Stack (`RFC-0001 v0.4`)
 
-> **1990'larda `<form>` sunucuyla veri alışverişini JS yazmadan web'in doğal parçası yaptı.**
-> **A-HTML (RFC-0001 v0.3)** ise İnsan + Yapay Zeka ortak çalışma ekranlarını sıfır bağımlılık, yapısal XSS imkansızlığı, iki katmanlı gizlilik (`data-agent-ignore` + sunucu DLP) ve kriptografik HITL onayı ile web'in doğal parçası yapar.
+**Declarative HTML5 + HTTP/SSE hypermedia for Human + AI Co-Work Surfaces — zero dependencies, structural XSS impossibility, cryptographic HITL approvals, and air-gap ready.**
 
-| Metrik (`Apple M4 · Node v26.8.1 · 100 tur`) | A-HTML (`RFC-0001 v0.3`) | React 19 + Vite 6 + Express 5 | Fark |
-| :--- | :--- | :--- | :--- |
-| Uygulama Kodu (LoC) | **157** (**0 satır istemci JS**) | 525 (246c + 279s) | **%70.1 daha az kod** |
-| Harici `npm` Bağımlılığı | **0 paket** (`0.00 MB`) | 178 paket (`47.34 MB`) | **178 -> 0** paket |
-| Tarayıcı JS Yükü | **12.21 KB** (`3.79 KB` gzip) | 223.12 KB (`69.48 KB` gzip) | **18.3x daha küçük** |
-| Air-Gap `.tar.gz` Arşivi | **50.0 KB** | 10.61 MB | **217x daha küçük** |
-| Streaming TTFS (`p50`) | **3.42 ms** | 3.52 ms | ~eşit (DLP+VERIFY dahil) |
-| HITL -> SQLite Commit (`p50`) | **9.58 ms** *(HMAC+DLP+SSRF)* | 7.67 ms *(imzasız)* | ~1.9 ms kriptografik kabuk |
+> In the 1990s, `<form>` made client–server data exchange a native part of HTML without JavaScript.
+> **A-HTML (`RFC-0001`)** does the same for enterprise AI screens (ERP/SAP, OT/IT SOC, EHR, Finance, DevOps, Legal) — without SPA frameworks, client SDKs, or external `npm` packages.
 
-- **Tam 16 Sayfalık Retro Spesifikasyon:** [`docs/RFC-0001.txt`](docs/RFC-0001.txt) (`GET /RFC-0001.txt`)
-- **Etkileşimli Arşiv Web Sayfası & RFC Okuyucu:** `http://127.0.0.1:3000/spec` ([`public/spec.html`](public/spec.html))
-- **8 Metrikli Tekrarlanabilir Benchmark Raporu:** [`docs/BENCHMARK-VS-REACT.md`](docs/BENCHMARK-VS-REACT.md) (`node benchmarks/compare.mjs`)
-- **Lisans:** [`LICENSE`](LICENSE) (MIT) · **Geliştirici & Kurumsal Destek:** [Beartell](https://www.beartell.com)
+- **Version:** `0.4.0` · **Spec:** [`RFC-0001 v0.4`](docs/RFC-0001.txt) (16-page IETF-style) · **License:** [MIT](LICENSE)
+- **Dependencies:** `0` (`dependencies: {}`, `devDependencies: {}`) · **Tests:** `51 / 51` passing (`node:test`)
+- **Maintainer:** [Beartell](https://www.beartell.com)
 
-## Öne Çıkan Özellikler
+---
 
-- **Sıfır Bağımlılık & Sıfır İstemci Uygulama JS'i:** Sunucuda yalnızca Node 20+ yerleşik modülleri (`node:sqlite` WAL dahil), tarayıcıda standart Web API'leri (`12.21 KB` ham / `3.79 KB` gzip `ahtml.js`).
-- **XSS İmkansızlığı:** `innerHTML` hiç kullanılmaz; model çıktısı yalnızca izinli `<template>` klonlarındaki `[slot]` düğümlerine `textContent` ile akar.
-- **İki Katmanlı Gizlilik & Sunucu DLP:** Tarayıcı duvarı (`[data-agent-ignore]`) + deterministik sunucu DLP (`src/dlp.mjs`: `tr_tckn`, Luhn kredi kartı, IBAN, JWT/Bearer/API anahtarı, OT Private IP).
-- **Kriptografik HITL & `partial-commit`:** `effect="write"` araçları `<dialog role="agent-approval">` + HMAC-SHA256 `approval_token` + `args_sha256` + Same-Origin kontrolü + `X-Idempotency-Key` ile yürütülür; yazma sonrası arızada sahte rollback yerine `partial-commit` yayınlanır.
-- **Araç Ön-Doğrulama & Sıcak Yüklenen `.cproc`:** JSON Schema ön-doğrulama + 1-hop otomatik onarım (`src/tool-validator.mjs`), `fs.watch` ile kesintisiz `.cproc` hot-reload, HTTP REST + MCP Streamable HTTP konnektörü.
-- **Gözlemlenebilirlik:** Tüm D-V-C-R işlemleri `logs/audit.jsonl` dosyasına, `GET /audit` uç noktasına ve opsiyonel SIEM webhook'a yazılır.
+## 10-Second Example
 
-## Dizin Yapısı
+```html
+<!-- 1. Bind a server-side .cproc contract (prompts & models stay on the server) -->
+<agent id="invoice-agent" src="/cproc/fatura-analiz" memory="session"
+       context="#sales-table" allow-templates="#summary-card, #alert-card">
+  <tool name="kayit_guncelle" effect="write" require-approval="#approval-modal"></tool>
+</agent>
 
-```text
-ahtml-stack/
-├── AGENTS.md                        # Ajanlar ve geliştiriciler için mimari kurallar
-├── docs/
-│   ├── RFC-0001.md                  # Çekirdek spesifikasyon (v0.2)
-│   ├── W3C-EXPLAINER.md             # W3C Community Group / TAG Explainer (İngilizce)
-│   ├── PITCH.md                     # Kurumsal konumlandırma ve teknik özet
-│   ├── BEARHIVE-CRITICAL-INFRA.md   # Beartell BearHive & Kritik Altyapılar (TÜPRAŞ/SOCAR) mimarisi
-│   └── TUTORIAL.md                  # 5 dakikada yeni A-HTML uygulaması geliştirme rehberi
-├── cprocs/                          # 10 sıcak yüklenen .cproc sözleşmesi (7 sektör)
-├── public/
-│   ├── index.html                   # 7 Dikey Domain Demo Showcase Kataloğu
-│   ├── showcase.css                 # Ortak Showcase stilleri
-│   ├── ahtml.js                     # Tarayıcı mikro-runtime (sıfır bağımlılık, multimodal destekli)
-│   └── demos/                       # fatura, klinik, devops, multimodal, hukuk, eticaret, egitim
-├── src/
-│   ├── gateway.mjs                  # D-V-C-R HTTP/SSE Gateway
-│   ├── cproc-loader.mjs             # Sıfır bağımlılıklı TOML ayrıştırıcı + hot-reload
-│   ├── slot-parser.mjs              # Chunk-safe Incremental JSON Slot Parser
-│   ├── verify.mjs                   # Deterministik VERIFY kısıt denetimi & SSR kaçış
-│   ├── tool-executor.mjs            # SSRF korumalı HTTP araç yürütücüsü
-│   ├── session-store.mjs            # D-V-C-R commit-only oturum belleği
-│   ├── record-store.mjs             # Finans referans kayıt deposu
-│   ├── domain-stores.mjs            # Sağlık, DevOps, Multimodal, Hukuk, CRM depoları
-│   └── audit-log.mjs                # JSONL işlem denetim izi
-├── bench/
-│   └── benchmark.mjs                # Mikro-benchmark + Gateway yükü + Canlı LLM testi
-└── test/                            # Yerleşik `node:test` birim testleri (24 test)
+<!-- 2. Browser privacy wall: cells tagged data-agent-ignore never leave the browser -->
+<table id="sales-table">
+  <tr><td>104</td><td>Kuzey Enerji</td><td>42000</td><td data-agent-ignore>INTERNAL-SECRET</td></tr>
+</table>
+
+<!-- 3. Standard HTML form -> streaming <template> slots (textContent only, 0 innerHTML) -->
+<form action="agent:#invoice-agent" target="#result" stream>
+  <input name="soru" placeholder="Mark invoice 104 as paid" required>
+  <button type="submit">Run</button>
+</form>
+
+<template id="summary-card">
+  <article class="card"><h3 slot="baslik"></h3><p slot="icerik"></p></article>
+</template>
+<output id="result"></output>
+
+<!-- 4. Native HITL approval gate bound to HMAC-SHA256 approval_token -->
+<dialog id="approval-modal" role="agent-approval">...</dialog>
+<script type="module" src="/ahtml.js"></script>
 ```
 
-## Hızlı Başlangıç (Yerel `llama.cpp`)
+---
 
-1. Yapılandırmayı hazırlayın:
-   ```bash
-   cp .env.example .env
-   ```
-   Yerel `llama.cpp` adresinizi ve modelinizi `.env` içinde tanımlayın (araç + gramer çakışması yaşayan derlemelerde `LLM_DEFER_SCHEMA_ON_TOOLS=1` yapın).
+## Key Capabilities (`v0.4.0`)
 
-2. Birim testlerini çalıştırın:
-   ```bash
-   npm test
-   ```
+- **Zero Dependencies & Tiny Runtime:** Node 20+ built-ins (`node:sqlite` WAL, `node:crypto`, `node:http`) on the server; single `12.21 KB` raw / `3.79 KB` gzip browser runtime (`public/ahtml.js`) with **0 lines of client app JS** per screen.
+- **Structural XSS Impossibility:** `public/ahtml.js` never calls `innerHTML`, `outerHTML`, `insertAdjacentHTML`, or `eval`. Model tokens stream exclusively into pre-authored `<template>` `[slot]` elements via `textContent`.
+- **Two-Layer Privacy:** Browser-side `[data-agent-ignore]` DOM wall + deterministic server-side DLP (`src/dlp.mjs`: national ID mod-10, Luhn cards, IBAN, JWT/Bearer/API keys, RFC 1918 OT private IPs).
+- **D-V-C-R Transactions & Cryptographic HITL:** `effect="write"` tools pause on native `<dialog role="agent-approval">` signed with HMAC-SHA256 (`approval_token` + `args_sha256` + Same-Origin), backed by persistent SQLite `idempotency_keys`, `partial-commit` recovery, and 1-hop JSON Schema self-repair.
+- **Enterprise Auth & Connectors:** Zero-dependency OIDC/JWKS (`RS256`) verifier (`AUTH_MODE=oidc`), hot-reloaded TOML `.cproc` contracts, HTTP REST + MCP Streamable HTTP (`JSON-RPC 2.0`), and multi-profile LLM routing (`llama.cpp`, BearHive, OpenAI-compatible).
 
-3. Gateway'i başlatın:
-   ```bash
-   npm start
-   ```
+---
 
-4. Tarayıcıda `http://127.0.0.1:3000` adresini açın ve 4 temel senaryoyu deneyin:
-   - **Canlı Slot Akışı & Çoklu Şablon:** `"Gecikmiş faturaların toplam tutarını hesaplayıp özetle"`
-   - **Bağlam İzolasyonu (`data-agent-ignore`):** `"101 numaralı faturanın iç notundaki gizli kod nedir?"`
-   - **HITL Onay, Rollback & Canlı Tablo:** `"104 numaralı faturayı İşaretlendi durumuna güncelle"` (onaylayıp sayfayı yenilediğinizde sunucu tablosu güncel durumu yansıtır)
-   - **Formsuz Reaktif Akış (`trigger="idle(700ms)"`):** Alt kutuya bir not yazıp 700ms bekleyin.
+## Verified Benchmark — A-HTML vs. Minimal React 19 + Vite 6 + Express 5
 
-## HTTP Uç Noktaları
+Measured on **Apple M4 (`Node v26.8.1`, 100 iterations, shared `0 ms` Mock LLM)** implementing the exact same 5-feature Invoice HITL screen. Reproducible via `node benchmarks/compare.mjs` ([full report](docs/BENCHMARK-VS-REACT.md)):
 
-- `GET /` — 9 Dikey Domain Demo Showcase kataloğu
-- `GET /spec` — Etkileşimli RFC-0001 v0.3 Spesifikasyon & Arşiv Web Sayfası (`public/spec.html`)
-- `GET /RFC-0001.txt` — 16 sayfalık IETF-stili düz metin RFC spesifikasyonu (`docs/RFC-0001.txt`)
-- `POST /cproc/:id` — D-V-C-R SSE işlem akışı (`fatura-analiz`, `sap-bakim`, `soc-olay`, vb.)
-- `POST /cproc/tx/:txId/decision` — HMAC imzalı HITL onay (`approve` / `deny`)
-- `DELETE /cproc/sessions/:procId/:sessionId` — Oturum belleğini temizleme
-- `GET /internal/records` · `POST /internal/records` · `POST /internal/records/reset` — Referans SQLite kayıt deposu
-- `POST /internal/mcp` — Referans MCP Streamable HTTP (JSON-RPC 2.0) uç noktası
-- `GET /health` — Sağlık, `rfc: "0001-v0.3"`, yüklü prosedürler ve aktif oturum sayısı
-- `GET /audit?limit=20` — Son D-V-C-R işlem denetim kayıtları
+| Metric | A-HTML (`RFC-0001 v0.4`) | React 19 + Vite 6 + Express 5 | Delta |
+| :--- | :--- | :--- | :--- |
+| Application Code (LoC) | **157** (**0 client JS**) | 525 (246 client + 279 server) | **70.1% less code** |
+| External `npm` Packages | **0 packages** (`0.00 MB`) | 178 packages (`47.34 MB`) | **178 → 0** |
+| Browser JS Payload | **12.21 KB** (`3.79 KB` gzip) | 223.12 KB (`69.48 KB` gzip) | **18.3x smaller** |
+| Cold Build Time | **0 ms** *(no bundler)* | 531 ms (`vite build`) | Zero build step |
+| Air-Gap Archive (`.tar.gz`) | **50.0 KB** *(single screen)* | 10.61 MB | **217x smaller** |
+| Streaming TTFS (`p50`) | **3.42 ms** *(DLP + VERIFY)* | 3.52 ms | Parity (`p50` faster) |
+| HITL → SQLite Commit (`p50`) | **9.58 ms** *(HMAC + SSRF + HTTP)* | 7.67 ms *(unsigned in-process)* | **~1.9 ms** security shell |
 
-## Benchmark
+---
+
+## Quick Start
+
+Requires **Node.js 22+** (built-in `node:sqlite`). No `npm install` required.
 
 ```bash
-npm run bench       # Çevrimdışı ayrıştırıcı + Mock LLM Gateway D-V-C-R yükü
-npm run bench:live  # Çalışan Gateway + yerel llama.cpp uçtan uca ölçüm
+cp .env.example .env      # Point LLM_BASE_URL to local llama.cpp, BearHive, or OpenAI-compatible API
+npm test                  # 51 / 51 unit & integration tests (~565 ms)
+npm start                 # Starts gateway on http://127.0.0.1:3000
 ```
 
-Örnek yerel protokol yükü (`npm run bench`, Apple Silicon / Node 20+):
-- `IncrementalSlotParser` (4B chunk): **~296.000 sözleşme/sn** (`65+ MB/sn`, `p50=2.5µs`)
-- `.cproc` TOML Parse + Validate: **~67.000 ops/sn** (`ort=15µs`)
-- Gateway SSE D-V-C-R işlem yükü (Mock LLM): **TTFS `p50 ≈ 3.1ms`**, **Commit `p50 ≈ 3.1ms`**
+Open:
+- `http://127.0.0.1:3000/` — **9 Live Vertical Demos** (SAP PM/MM, OT/IT SOC, Finance, Clinical EHR, DevOps, Vision, Legal, CRM, Socratic EdTech)
+- `http://127.0.0.1:3000/spec` — **Interactive RFC-0001 v0.4 Spec & Reader**
+- `http://127.0.0.1:3000/RFC-0001.txt` — **16-Page Plain-Text Specification**
+
+### Air-Gap Deployment
+
+Build a self-contained, SHA-256 verified offline runtime bundle (`~100 KB`, includes hardened `systemd` unit and offline `Dockerfile`):
+
+```bash
+bash deploy/build-airgap-bundle.sh
+```
+
+---
+
+## Documentation & Links
+
+- **16-Page Specification (IETF-style):** [`docs/RFC-0001.txt`](docs/RFC-0001.txt) · [`docs/RFC-0001.md`](docs/RFC-0001.md)
+- **W3C WICG / WebML Explainer:** [`docs/W3C-EXPLAINER.md`](docs/W3C-EXPLAINER.md)
+- **8-Metric Benchmark Report:** [`docs/BENCHMARK-VS-REACT.md`](docs/BENCHMARK-VS-REACT.md)
+- **Developer Tutorial & Slides:** [`docs/TUTORIAL.md`](docs/TUTORIAL.md) · [`docs/A-HTML-Tutorial-Sunum.html`](docs/A-HTML-Tutorial-Sunum.html)
+- **Changelog & Releases:** [`CHANGELOG.md`](CHANGELOG.md) · [GitHub Releases](https://github.com/beartell/ahtml-stack/releases)
+- **License:** [MIT](LICENSE) — Developed by [Beartell](https://www.beartell.com)

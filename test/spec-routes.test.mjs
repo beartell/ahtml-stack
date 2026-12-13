@@ -1,4 +1,4 @@
-// test/spec-routes.test.mjs — RFC-0001 v0.3 /spec ve /RFC-0001.txt Rota Doğrulama Testleri
+// test/spec-routes.test.mjs — RFC-0001 v0.4 /spec ve /RFC-0001.txt Rota Doğrulama Testleri
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Readable } from 'node:stream';
@@ -60,7 +60,7 @@ test('GET /spec: public/spec.html dosyasını text/html; charset=utf-8 olarak su
   }
 });
 
-test('GET /RFC-0001.txt: 16 sayfalık \\f ayırıcılı Beartell RFC-0001 v0.3 metnini text/plain olarak sunar', async () => {
+test('GET /RFC-0001.txt: 16 sayfalık \\f ayırıcılı Beartell RFC-0001 v0.4 metnini text/plain olarak sunar', async () => {
   const gateway = await createGatewayServer({
     dbPath: ':memory:',
     auditLogPath: null,
@@ -73,6 +73,7 @@ test('GET /RFC-0001.txt: 16 sayfalık \\f ayırıcılı Beartell RFC-0001 v0.3 m
     assert.equal(res.statusCode, 200);
     assert.equal(res.headers['content-type'], 'text/plain; charset=utf-8');
     assert.ok(res.body.includes('Beartell'));
+    assert.ok(res.body.includes('v0.4'));
     assert.ok(res.body.includes('[Page 1]'));
     assert.ok(res.body.includes('[Page 16]'));
 
