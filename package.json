@@ -10,7 +10,7 @@
   "scripts": {
     "start": "node src/gateway.mjs",
     "dev": "node --watch src/gateway.mjs",
-    "test": "node --test test/*.test.mjs",
+    "test": "node --test test",
     "bench": "node bench/benchmark.mjs",
     "bench:live": "node bench/benchmark.mjs --live"
   },

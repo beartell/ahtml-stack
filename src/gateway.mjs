@@ -470,7 +470,17 @@ export async function createGatewayServer(options = {}) {
 
     if (!res.ok || !res.body) {
       const errText = await res.text().catch(() => '');
-      throw new Error(`LLM akış hatası (${res.status}): ${errText.slice(0, 160)}`);
+      const needsDeferHint =
+        /Cannot use response_format|failed to parse grammar|json_schema.*tools/i.test(errText);
+      if (needsDeferHint && !silent) {
+        console.warn(
+          '[ipucu] llama.cpp tools + response_format çakışması algılandı -> .env dosyasına LLM_DEFER_SCHEMA_ON_TOOLS=1 ekleyin.'
+        );
+      }
+      const hintSuffix = needsDeferHint
+        ? ' [İpucu: .env dosyasına LLM_DEFER_SCHEMA_ON_TOOLS=1 ekleyin]'
+        : '';
+      throw new Error(`LLM akış hatası (${res.status}): ${errText.slice(0, 160)}${hintSuffix}`);
     }
 
     const reader = res.body.getReader();
@@ -1346,8 +1356,14 @@ export async function createGatewayServer(options = {}) {
   };
 }
 
-// Doğrudan çalıştırıldığında sunucuyu başlat
-if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
+// Doğrudan çalıştırıldığında sunucuyu başlat (Windows sürücü harfi büyük/küçük farkına dayanıklı)
+const isDirectEntry =
+  Boolean(process.argv[1]) &&
+  (process.platform === 'win32'
+    ? path.resolve(process.argv[1]).toLowerCase() === __filename.toLowerCase()
+    : path.resolve(process.argv[1]) === __filename);
+
+if (isDirectEntry) {
   const gateway = await createGatewayServer();
   await gateway.start();
 
