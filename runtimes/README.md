@@ -1,6 +1,21 @@
-# DVCR Multi-Language Runtimes (RFC-0001 v0.4)
+# DVCR Multi-Language Runtimes (`RFC-0001 v0.4`)
 
 A-HTML & DVCR (`Draft -> Verify -> Commit / Rollback`) is a language-agnostic wire protocol over standard HTML5, HTTP/1.1 + SSE, JSON, and TOML (`.cproc`). Every runtime below implements the complete RFC-0001 v0.4 security and transaction contract with **zero external dependencies** and is verified against the exact same **4 shared JSON test vectors** and **10-suite black-box HTTP/SSE Conformance TCK** (`conformance/runner.mjs`).
+
+## Per-Runtime Usage Guides (Standalone · Sidecar · Embedded Library)
+
+Each runtime README documents three adoption paths: **(1) 1-command standalone gateway**, **(2) enterprise sidecar next to existing apps**, and **(3) embedded zero-dependency security library**:
+
+| Runtime | Usage Guide | External Deps | Artifact Size | Conformance TCK |
+| :--- | :--- | :--- | :--- | :--- |
+| **Node.js (Ref)** | [`../README.md`](../README.md) | `0` npm packages | Reference JS | **PASS (10/10)** |
+| **Go (Static)** | [`dvcr-go/README.md`](./dvcr-go/README.md) | `0` Go modules | `7.05 MB` *(macOS/Linux/Win)* | **PASS (10/10)** |
+| **Java 21 (VT)** | [`dvcr-java/README.md`](./dvcr-java/README.md) | `0` Maven JARs | `58 KB` (`dvcr-java.jar`) | **PASS (10/10)** |
+| **C# (.NET 11)** | [`dvcr-net/README.md`](./dvcr-net/README.md) | `0` NuGet packages | `103 KB` (`dvcr-net.dll`) | **PASS (10/10)** |
+| **Rust (Pure)** | [`dvcr-rs/README.md`](./dvcr-rs/README.md) | `0` Cargo crates | `990 KB` *(pure SHA256/RSA)* | **PASS (10/10)** |
+| **C11 (`libdvcr`)** | [`dvcr-c/README.md`](./dvcr-c/README.md) | `0` external libs | `121 KB` *(+ `69 KB` C ABI)* | **PASS (10/10)** |
+| **C++20 (RAII)** | [`dvcr-cpp/README.md`](./dvcr-cpp/README.md) | `0` external libs | `212 KB` *(wraps `libdvcr`)* | **PASS (10/10)** |
+| **Python 3 (FFI)** | [`dvcr-py/README.md`](./dvcr-py/README.md) | `0` `pip` packages | `69 KB` *(`ctypes` + `libdvcr`)* | **PASS (10/10)** |
 
 ## Conformance Capabilities (All 8 Runtimes)
 
@@ -13,19 +28,6 @@ A-HTML & DVCR (`Draft -> Verify -> Commit / Rollback`) is a language-agnostic wi
 - Commit-only session memory (`memory="session"`)
 - Zero-dependency OIDC / JWKS `RS256` JWT authentication (`AUTH_MODE=oidc`, rejecting `alg:none`, `HS256`, expired/tampered tokens, and spoofed headers)
 
-## Directory Layout & Build Commands
-
-| Runtime | Directory | External Deps | Build & Vector Test |
-|---|---|---|---|
-| **Node.js (Ref)** | `src/` | `0` npm packages | `npm test && npm run conformance` |
-| **Go** | [`dvcr-go/`](./dvcr-go/) | `0` Go modules | `go -C runtimes/dvcr-go test ./... && bash runtimes/dvcr-go/build-all.sh` |
-| **Java 21** | [`dvcr-java/`](./dvcr-java/) | `0` Maven JARs | `javac` + `jar` (Virtual Threads, `java.net.http`, `java.security`) -> `dist/dvcr-java.jar` |
-| **C# (.NET)** | [`dvcr-net/`](./dvcr-net/) | `0` NuGet packages | `dotnet build -c Release runtimes/dvcr-net/dvcr-net.csproj` |
-| **Rust** | [`dvcr-rs/`](./dvcr-rs/) | `0` Cargo crates | `rustc --edition 2021 -O runtimes/dvcr-rs/src/main.rs -o dist/dvcr-rs-darwin-arm64` |
-| **C11 (`libdvcr`)** | [`dvcr-c/`](./dvcr-c/) | `0` external libs | `make -C runtimes/dvcr-c all test` (builds `libdvcr.a`, `libdvcr.dylib`, `dvcr-c`) |
-| **C++20 (RAII)** | [`dvcr-cpp/`](./dvcr-cpp/) | `0` external libs | `make -C runtimes/dvcr-cpp all test` (wraps `libdvcr` C ABI with `include/dvcr.hpp`) |
-| **Python 3 (FFI)** | [`dvcr-py/`](./dvcr-py/) | `0` pip packages | `python3 runtimes/dvcr-py/dvcr_gateway.py --test-vectors conformance/vectors` |
-
 ## Running the Full 8-Runtime Conformance Matrix
 
 ```bash
@@ -34,4 +36,4 @@ npm run conformance:all
 
 ## Reusable C ABI (`libdvcr`)
 
-`runtimes/dvcr-c/include/dvcr.h` exports the deterministic DVCR security core (`dvcr_canonical_json`, `dvcr_sign_approval`, `dvcr_verify_approval`, `dvcr_redact_with_policy`, `dvcr_slot_parser_*`, `dvcr_validate_tool_args`, `dvcr_verify_rs256_jwt`) as a ~69 KB zero-dependency shared/static library (`libdvcr.dylib` / `libdvcr.a`) for embedding into C/C++ gateways, NGINX/Envoy modules, `llama.cpp`, SCADA/OT appliances, or FFI bindings.
+[`dvcr-c/include/dvcr.h`](./dvcr-c/include/dvcr.h) exports the deterministic DVCR security core (`dvcr_canonical_json`, `dvcr_sign_approval`, `dvcr_verify_approval`, `dvcr_redact_with_policy`, `dvcr_slot_parser_*`, `dvcr_validate_tool_args`, `dvcr_verify_rs256_jwt`) as a `69 KB` zero-dependency shared/static library (`libdvcr.dylib` / `libdvcr.a`) — proven in real-world bindings by both [`dvcr-cpp`](./dvcr-cpp/include/dvcr.hpp) (C++20 RAII) and [`dvcr-py`](./dvcr-py/dvcr_lib.py) (Python 3 `ctypes`).
