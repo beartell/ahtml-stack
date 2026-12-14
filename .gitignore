@@ -5,5 +5,14 @@ data/
 *.log
 .DS_Store
 dist/
+runtimes/dvcr-go/bin/
+runtimes/dvcr-java/build/
+runtimes/dvcr-net/bin/
+runtimes/dvcr-net/obj/
+runtimes/dvcr-rs/target/
+runtimes/dvcr-c/build/
+runtimes/dvcr-cpp/build/
+__pycache__/
+*.pyc
 benchmarks/react-control/node_modules/
 benchmarks/react-control/dist/

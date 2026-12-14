@@ -1,0 +1,41 @@
+{
+  "spec": "RFC-0001 v0.4",
+  "component": "ToolValidator",
+  "schema": {
+    "type": "object",
+    "required": ["id", "priority", "count"],
+    "additionalProperties": false,
+    "properties": {
+      "id": { "type": "string", "minLength": 2, "maxLength": 10 },
+      "priority": { "type": "string", "enum": ["P1", "P2", "P3"] },
+      "count": { "type": "integer", "minimum": 1, "maximum": 100 },
+      "dry_run": { "type": "boolean" },
+      "tags": { "type": "array", "items": { "type": "string" } }
+    }
+  },
+  "cases": [
+    {
+      "name": "valid_full_args",
+      "args": { "id": "104", "priority": "P1", "count": 5, "dry_run": true, "tags": ["sap"] },
+      "expect_ok": true
+    },
+    {
+      "name": "missing_required_fields",
+      "args": { "id": "104" },
+      "expect_ok": false,
+      "expect_error_fields": ["args.priority", "args.count"]
+    },
+    {
+      "name": "type_enum_bounds_and_additional_props",
+      "args": { "id": "1", "priority": "P9", "count": 1.5, "extra": "forbidden" },
+      "expect_ok": false,
+      "expect_error_fields": ["args.id", "args.priority", "args.count", "args.extra"]
+    },
+    {
+      "name": "count_out_of_range",
+      "args": { "id": "104", "priority": "P2", "count": 101 },
+      "expect_ok": false,
+      "expect_error_fields": ["args.count"]
+    }
+  ]
+}

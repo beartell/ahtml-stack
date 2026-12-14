@@ -4,6 +4,26 @@ Tüm önemli değişiklikler bu dosyada belgelenir. Proje [Semantic Versioning](
 
 ---
 
+## [0.5.0] — 2026-12-14 (Polyglot DVCR Runtimes, `libdvcr` C ABI & Conformance TCK)
+
+### Eklenenler
+- **A-HTML + DVCR ("HTML + HTTP") İki Katmanlı Konumlandırma:** A-HTML (`public/ahtml.js`) tarayıcı yüzeyi ve **DVCR** (`Draft -> Verify -> Commit / Rollback`) dil-bağımsız işlemsel güvenlik protokolü olarak 8 farklı dilde sıfır harici bağımlılıkla yayınlandı.
+- **Dil-Bağımsız Conformance TCK (`conformance/`):**
+  - 4 ortak JSON test vektörü: `conformance/vectors/{slot-parser,dlp,approval-hmac,tool-validator}.json` ve `test/conformance-vectors.test.mjs` (`55 / 55` test).
+  - 10 siyah-kutu HTTP/SSE test paketi (`conformance/runner.mjs`, `TCK-01` .. `TCK-10`): `/health` + `/spec` + 16 sayfalık `/RFC-0001.txt`, parçalı UTF-8 SSE akışı, 5 kurallı DLP, HITL red rollback, kriptografik HMAC HITL + `Origin` + `X-Idempotency-Key`, 1-hop araç şeması onarımı, `partial-commit`, MCP Streamable HTTP (`_meta.idempotencyKey`), commit-only oturum belleği ve OIDC/JWKS `RS256` kimlik doğrulama.
+  - Tek komutlu 8-runtime matris koşucusu (`npm run conformance:all` / `conformance/run-all.mjs`).
+- **7 Yeni Sıfır-Bağımlılıklı DVCR Sunucu Runtime'ı (`runtimes/`):**
+  - **Go (`runtimes/dvcr-go/`):** `0` Go modülü; `CGO_ENABLED=0` tek statik binary (macOS ARM64 `7.05 MB`, Linux AMD64 `7.4 MB`, Windows AMD64 `7.6 MB`).
+  - **Java 21 (`runtimes/dvcr-java/`):** `0` Maven JAR; JDK 21 Virtual Threads + `java.net.http` + `java.security` (`58 KB` `dvcr-java.jar`).
+  - **C# / .NET (`runtimes/dvcr-net/`):** `0` NuGet paketi; ASP.NET Core Minimal API + `System.Security.Cryptography` (`103 KB` `dvcr-net.dll`).
+  - **Rust (`runtimes/dvcr-rs/`):** `0` Cargo crate; saf Rust FIPS 180-4 SHA-256, HMAC-SHA256, BigUint `RS256`, DLP, slot parser ve çok iş parçacıklı HTTP/SSE (`990 KB`).
+  - **C11 + `libdvcr` C ABI (`runtimes/dvcr-c/`):** `0` harici kütüphane (OpenSSL bile gerektirmez); `121 KB` `dvcr-c` + `69 KB` yeniden kullanılabilir `libdvcr` paylaşımlı/statik kütüphane (`include/dvcr.h`).
+  - **C++20 (`runtimes/dvcr-cpp/`):** `0` harici kütüphane; `libdvcr` C ABI üzerine modern C++20 RAII bağlayıcısı (`include/dvcr.hpp`) + `std::thread` gateway (`212 KB`).
+  - **Python 3 (`runtimes/dvcr-py/`):** `0` `pip` paketi; Python stdlib (`tomllib`, `http.server`, `ctypes`) + `libdvcr` C ABI (`69 KB`).
+- **Windows & `llama.cpp` DX İyileştirmeleri:** `.env.example` içinde varsayılan `LLM_DEFER_SCHEMA_ON_TOOLS=1`, gateway 400 hata ipucu ve çapraz-platform `node --test test`.
+
+---
+
 ## [0.4.0] — 2026-12-13 (Kurumsal Air-Gap Pilot Paketi)
 
 ### Eklenenler

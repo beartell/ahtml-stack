@@ -1,0 +1,60 @@
+{
+  "spec": "RFC-0001 v0.4",
+  "component": "ApprovalCrypto",
+  "secret": "tck-hmac-secret-v04",
+  "args": {
+    "status": "Ödendi",
+    "id": "104",
+    "meta": {
+      "z": true,
+      "a": 1
+    }
+  },
+  "expect_canonical_json": "{\"id\":\"104\",\"meta\":{\"a\":1,\"z\":true},\"status\":\"Ödendi\"}",
+  "expect_args_sha256": "5138fb4a9e8f0a9e88021d966b20191becb2a8196e56f1a8f3c48f16e543628c",
+  "context": {
+    "txId": "tx_tck_1",
+    "callId": "call_0",
+    "tool": "kayit_guncelle",
+    "argsHash": "5138fb4a9e8f0a9e88021d966b20191becb2a8196e56f1a8f3c48f16e543628c",
+    "actor": "operasyon@beartell.com",
+    "expiresAt": 2000000000000
+  },
+  "expect_approval_token": "78513bb82c26f774cfdaf470c9e091760270c9a2757973b29e8ddaf909aa1102",
+  "verify_cases": [
+    {
+      "name": "valid_token",
+      "now_ms": 1999999999000,
+      "override": {},
+      "expect_ok": true
+    },
+    {
+      "name": "expired_token",
+      "now_ms": 2000000000001,
+      "override": {},
+      "expect_ok": false,
+      "expect_reason": "approval_token_expired"
+    },
+    {
+      "name": "wrong_actor",
+      "now_ms": 1999999999000,
+      "override": { "actor": "saldirgan@evil.local" },
+      "expect_ok": false,
+      "expect_reason": "invalid_approval_signature"
+    },
+    {
+      "name": "tampered_args_hash",
+      "now_ms": 1999999999000,
+      "override": { "argsHash": "0000000000000000000000000000000000000000000000000000000000000000" },
+      "expect_ok": false,
+      "expect_reason": "invalid_approval_signature"
+    },
+    {
+      "name": "tampered_token",
+      "now_ms": 1999999999000,
+      "override": { "token": "0000000000000000000000000000000000000000000000000000000000000000" },
+      "expect_ok": false,
+      "expect_reason": "invalid_approval_signature"
+    }
+  ]
+}

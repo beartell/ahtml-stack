@@ -1,0 +1,50 @@
+{
+  "spec": "RFC-0001 v0.4",
+  "component": "DLP",
+  "cases": [
+    {
+      "name": "default_rules_tckn_card_secret",
+      "policy": { "enabled": true, "rules": ["secret_token", "credit_card", "tr_tckn"] },
+      "input": {
+        "soru": "TCKN 10000000146 (sahte 10000000147) kart 4532 0151 1283 0366 (sahte 4532 0151 1283 0367)",
+        "auth": "Bearer super_secret_token_998877 ve sk-proj-abc1234567890xyz ve ghp_1234567890abcdef1234",
+        "jwt": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTYifQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c",
+        "ip": "10.44.8.19"
+      },
+      "expect_redacted": {
+        "soru": "TCKN [REDACTED:TCKN] (sahte 10000000147) kart [REDACTED:CARD] (sahte 4532 0151 1283 0367)",
+        "auth": "[REDACTED:SECRET] ve [REDACTED:SECRET] ve [REDACTED:SECRET]",
+        "jwt": "[REDACTED:SECRET]",
+        "ip": "10.44.8.19"
+      },
+      "expect_hits": {
+        "tr_tckn": 1,
+        "credit_card": 1,
+        "secret_token": 4
+      }
+    },
+    {
+      "name": "iban_and_private_ip_enabled",
+      "policy": { "enabled": true, "rules": ["secret_token", "credit_card", "tr_tckn", "iban", "private_ip"] },
+      "input": {
+        "banka": "TR33 0006 1005 1978 6457 8413 26 / TR330006100519786457841326",
+        "ips": ["10.44.8.19", "172.16.5.2", "192.168.1.50", "8.8.8.8"]
+      },
+      "expect_redacted": {
+        "banka": "[REDACTED:IBAN] / [REDACTED:IBAN]",
+        "ips": ["[REDACTED:PRIVATE_IP]", "[REDACTED:PRIVATE_IP]", "[REDACTED:PRIVATE_IP]", "8.8.8.8"]
+      },
+      "expect_hits": {
+        "iban": 2,
+        "private_ip": 3
+      }
+    },
+    {
+      "name": "disabled_policy_passthrough",
+      "policy": { "enabled": false, "rules": ["tr_tckn"] },
+      "input": { "tckn": "10000000146" },
+      "expect_redacted": { "tckn": "10000000146" },
+      "expect_hits": {}
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "spec": "RFC-0001 v0.4",
+  "component": "IncrementalSlotParser",
+  "cases": [
+    {
+      "name": "chunked_utf8_and_escapes",
+      "allowed_templates": ["ozet-karti"],
+      "allowed_slots": ["baslik", "icerik", "kaynak"],
+      "chunks": [
+        "{\"template\":\"ozet-",
+        "karti\",\"confidence\":\"high\",\"slots\":{\"bas",
+        "lik\":\"Gecikmi\\u015f \\\"Özet\\\"\",\"icerik\":\"Satır 1\\nSat",
+        "ır 2\",\"kaynak\":\"#tablo\"}}"
+      ],
+      "expect_error": false,
+      "expect_template": "ozet-karti",
+      "expect_slots": {
+        "baslik": "Gecikmiş \"Özet\"",
+        "icerik": "Satır 1\nSatır 2",
+        "kaynak": "#tablo"
+      }
+    },
+    {
+      "name": "slots_before_template_buffered",
+      "allowed_templates": ["uyari-karti"],
+      "allowed_slots": ["baslik", "icerik"],
+      "chunks": [
+        "{\"slots\":{\"baslik\":\"Kritik\",\"icerik\":\"Acil kontrol\"},",
+        "\"template\":\"uyari-karti\",\"confidence\":\"medium\"}"
+      ],
+      "expect_error": false,
+      "expect_template": "uyari-karti",
+      "expect_slots": {
+        "baslik": "Kritik",
+        "icerik": "Acil kontrol"
+      }
+    },
+    {
+      "name": "unknown_slot_filtered",
+      "allowed_templates": ["ozet-karti"],
+      "allowed_slots": ["baslik"],
+      "chunks": [
+        "{\"template\":\"ozet-karti\",\"slots\":{\"baslik\":\"Tamam\",\"gizli\":\"sızma\"}}"
+      ],
+      "expect_error": false,
+      "expect_template": "ozet-karti",
+      "expect_slots": {
+        "baslik": "Tamam"
+      }
+    },
+    {
+      "name": "unauthorized_template_rejected",
+      "allowed_templates": ["ozet-karti"],
+      "allowed_slots": ["baslik"],
+      "chunks": [
+        "{\"template\":\"script-enjekte\",\"slots\":{\"baslik\":\"XSS\"}}"
+      ],
+      "expect_error": true,
+      "expect_delta_count": 0
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 {
   "name": "ahtml-stack",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Agentic HTML (A-HTML) ve Cognitive Web Stack — RFC-0001 Referans Uygulaması",
   "type": "module",
   "private": true,
@@ -11,6 +11,8 @@
     "start": "node src/gateway.mjs",
     "dev": "node --watch src/gateway.mjs",
     "test": "node --test test",
+    "conformance": "node conformance/runner.mjs --runtime node",
+    "conformance:all": "node conformance/run-all.mjs",
     "bench": "node bench/benchmark.mjs",
     "bench:live": "node bench/benchmark.mjs --live"
   },
