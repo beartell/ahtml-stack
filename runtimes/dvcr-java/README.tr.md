@@ -1,4 +1,4 @@
-# `dvcr-java` — Java 21+ DVCR Gateway & Kütüphanesi (`RFC-0001 v0.4`)
+# `dvcr-java` — Java 21+ DVCR Gateway & Kütüphanesi (`RFC-0001 Protokol v0.4`)
 
 **Dil:** [English](README.md) · Türkçe
 
@@ -34,7 +34,7 @@ APPROVAL_HMAC_SECRET=uzun-rastgele-gizli-anahtar
 **Çalıştırma ve sağlık kontrolü:**
 ```bash
 java -jar dvcr-java.jar
-# dvcr-java (RFC-0001 v0.4) listening -> http://127.0.0.1:3000 (auth=header)
+# dvcr-java (RFC-0001 Protokol v0.4) listening -> http://127.0.0.1:3000 (auth=header)
 
 curl http://127.0.0.1:3000/health
 ```

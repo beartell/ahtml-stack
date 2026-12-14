@@ -1,4 +1,4 @@
-# `dvcr-c` & `libdvcr` — C11 Sıfır Bağımlılıklı DVCR Çekirdeği & Gateway (`RFC-0001 v0.4`)
+# `dvcr-c` & `libdvcr` — C11 Sıfır Bağımlılıklı DVCR Çekirdeği & Gateway (`RFC-0001 Protokol v0.4`)
 
 **Dil:** [English](README.md) · Türkçe
 

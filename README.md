@@ -1,4 +1,4 @@
-# A-HTML & DVCR (`RFC-0001 v0.4`)
+# A-HTML & DVCR `v0.5.0`
 
 **Zero-dependency Agentic HTML5 (`A-HTML`), powered by the language-agnostic `DVCR` (`Draft -> Verify -> Commit / Rollback`) transactional security protocol.**
 
@@ -6,7 +6,7 @@
 > - **A-HTML (Layer 4):** A `3.79 KB` gzip HTML5 runtime (`public/ahtml.js`) with **zero application JS**, structural XSS impossibility, and native `<dialog>` HITL gates.
 > - **DVCR (Layer 3):** A deterministic, language-agnostic transactional security valve (`DLP -> Schema Repair -> Cryptographic HITL -> Idempotent Commit / Partial-Commit / Rollback`) running across **8 zero-dependency runtimes** (Node.js, Go, Java, C#, Rust, C11, C++20, Python 3).
 
-- **Version:** `0.5.0` · **Spec:** [`RFC-0001 v0.4`](docs/RFC-0001.txt) (16-page IETF-style) · **License:** [MIT](LICENSE)
+- **Release:** `v0.5.0` · **Protocol Version:** [`RFC-0001 Protocol v0.4`](docs/RFC-0001.txt) (16-page IETF-style) · **License:** [MIT](LICENSE)
 - **External Dependencies:** `0` across **all 8 runtimes** (`dependencies: {}`, `devDependencies: {}`)
 - **Verification:** `55 / 55` reference tests (`node:test`) · **8 / 8 runtimes passing `10 / 10` black-box Conformance TCK**
 - **Maintainer:** [Beartell](https://www.beartell.com)
@@ -96,14 +96,14 @@ Requires **Node.js 22+** (built-in `node:sqlite`) for the reference server — o
 ```bash
 cp .env.example .env      # Point LLM_BASE_URL to local llama.cpp, BearHive, or OpenAI-compatible API
 npm test                  # 55 / 55 reference unit & vector tests (~620 ms)
-npm run conformance       # 10 / 10 black-box RFC-0001 v0.4 TCK (Node.js)
+npm run conformance       # 10 / 10 black-box RFC-0001 Protocol v0.4 TCK (Node.js)
 npm run conformance:all   # 8 / 8 polyglot DVCR conformance matrix
 npm start                 # Starts gateway on http://127.0.0.1:3000
 ```
 
 Open:
 - `http://127.0.0.1:3000/` — **9 Live Vertical Demos** (SAP PM/MM, OT/IT SOC, Finance, Clinical EHR, DevOps, Vision, Legal, CRM, Socratic EdTech)
-- `http://127.0.0.1:3000/spec` — **Interactive RFC-0001 v0.4 Spec & Reader**
+- `http://127.0.0.1:3000/spec` — **Interactive RFC-0001 Protocol v0.4 Spec & Reader**
 - `http://127.0.0.1:3000/RFC-0001.txt` — **16-Page Plain-Text Specification**
 
 ### Air-Gap Deployment

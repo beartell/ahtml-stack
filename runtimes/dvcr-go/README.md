@@ -1,4 +1,4 @@
-# `dvcr-go` — Zero-Dependency Single-Binary DVCR Gateway (`RFC-0001 v0.4`)
+# `dvcr-go` — Zero-Dependency Single-Binary DVCR Gateway (`RFC-0001 Protocol v0.4`)
 
 **Language:** English · [Türkçe](README.tr.md)
 
@@ -127,6 +127,6 @@ func main() {
 go -C runtimes/dvcr-go test -v ./...
 bash runtimes/dvcr-go/build-all.sh
 
-# 10/10 RFC-0001 v0.4 Black-Box Conformance TCK
+# 10/10 RFC-0001 Protocol v0.4 Black-Box Conformance TCK
 node conformance/runner.mjs --runtime go --bin dist/dvcr-go-darwin-arm64
 ```

@@ -8,7 +8,7 @@ The exact same zero-JS A-HTML pages (`public/ahtml.js`, `3.79 KB` gzip) and `.cp
 
 ## 8 / 8 Zero-Dependency DVCR Conformance Matrix (`npm run conformance:all`)
 
-Measured on Apple M4 (`RFC-0001 v0.4` — all 10 black-box suites including streaming chunked UTF-8 SSE, 5-rule DLP, HMAC-SHA256 HITL, 1-hop JSON Schema self-repair, `partial-commit`, MCP Streamable HTTP JSON-RPC 2.0, commit-only session memory, and OIDC/JWKS `RS256`):
+Measured on Apple M4 (`RFC-0001 Protocol v0.4` — all 10 black-box suites including streaming chunked UTF-8 SSE, 5-rule DLP, HMAC-SHA256 HITL, 1-hop JSON Schema self-repair, `partial-commit`, MCP Streamable HTTP JSON-RPC 2.0, commit-only session memory, and OIDC/JWKS `RS256`):
 
 | Runtime | External Deps | Artifact Size | Shared Vectors | Conformance TCK | Wall Time |
 | :--- | :--- | :--- | :--- | :--- | ---: |

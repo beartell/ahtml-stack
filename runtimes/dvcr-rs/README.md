@@ -1,4 +1,4 @@
-# `dvcr-rs` — Pure-Rust Zero-Crate DVCR Gateway (`RFC-0001 v0.4`)
+# `dvcr-rs` — Pure-Rust Zero-Crate DVCR Gateway (`RFC-0001 Protocol v0.4`)
 
 **Language:** English · [Türkçe](README.tr.md)
 
@@ -92,6 +92,6 @@ rustc --edition 2021 -O runtimes/dvcr-rs/src/main.rs -o dist/dvcr-rs-darwin-arm6
 # 4/4 shared JSON vectors
 ./dist/dvcr-rs-darwin-arm64 --test-vectors conformance/vectors
 
-# 10/10 RFC-0001 v0.4 Black-Box Conformance TCK
+# 10/10 RFC-0001 Protocol v0.4 Black-Box Conformance TCK
 node conformance/runner.mjs --runtime rust --bin dist/dvcr-rs-darwin-arm64
 ```

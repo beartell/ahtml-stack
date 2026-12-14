@@ -1,4 +1,4 @@
-# `dvcr-py` — Python 3 Sıfır `pip` Paketli DVCR Gateway & Kütüphanesi (`RFC-0001 v0.4`)
+# `dvcr-py` — Python 3 Sıfır `pip` Paketli DVCR Gateway & Kütüphanesi (`RFC-0001 Protokol v0.4`)
 
 **Dil:** [English](README.md) · Türkçe
 

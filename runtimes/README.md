@@ -1,6 +1,6 @@
-# DVCR Multi-Language Runtimes (`RFC-0001 v0.4`)
+# DVCR Multi-Language Runtimes (`RFC-0001 Protocol v0.4`)
 
-A-HTML & DVCR (`Draft -> Verify -> Commit / Rollback`) is a language-agnostic wire protocol over standard HTML5, HTTP/1.1 + SSE, JSON, and TOML (`.cproc`). Every runtime below implements the complete RFC-0001 v0.4 security and transaction contract with **zero external dependencies** and is verified against the exact same **4 shared JSON test vectors** and **10-suite black-box HTTP/SSE Conformance TCK** (`conformance/runner.mjs`).
+A-HTML & DVCR (`Draft -> Verify -> Commit / Rollback`) is a language-agnostic wire protocol over standard HTML5, HTTP/1.1 + SSE, JSON, and TOML (`.cproc`). Every runtime below implements the complete RFC-0001 Protocol v0.4 security and transaction contract with **zero external dependencies** and is verified against the exact same **4 shared JSON test vectors** and **10-suite black-box HTTP/SSE Conformance TCK** (`conformance/runner.mjs`).
 
 ## Per-Runtime Usage Guides (Standalone · Sidecar · Embedded Library)
 

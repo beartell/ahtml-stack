@@ -1,4 +1,4 @@
-# `dvcr-cpp` — C++20 RAII DVCR Gateway & Kütüphanesi (`RFC-0001 v0.4`)
+# `dvcr-cpp` — C++20 RAII DVCR Gateway & Kütüphanesi (`RFC-0001 Protokol v0.4`)
 
 **Dil:** [English](README.md) · Türkçe
 

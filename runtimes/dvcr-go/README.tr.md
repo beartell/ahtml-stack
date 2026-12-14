@@ -1,4 +1,4 @@
-# `dvcr-go` — Sıfır Bağımlılıklı Tek Statik Binary DVCR Gateway (`RFC-0001 v0.4`)
+# `dvcr-go` — Sıfır Bağımlılıklı Tek Statik Binary DVCR Gateway (`RFC-0001 Protokol v0.4`)
 
 **Dil:** [English](README.md) · Türkçe
 

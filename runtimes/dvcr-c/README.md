@@ -1,4 +1,4 @@
-# `dvcr-c` & `libdvcr` — C11 Zero-Dependency DVCR Core & Gateway (`RFC-0001 v0.4`)
+# `dvcr-c` & `libdvcr` — C11 Zero-Dependency DVCR Core & Gateway (`RFC-0001 Protocol v0.4`)
 
 **Language:** English · [Türkçe](README.tr.md)
 

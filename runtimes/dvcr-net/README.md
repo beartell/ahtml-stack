@@ -1,4 +1,4 @@
-# `dvcr-net` — C# / .NET Zero-Dependency DVCR Gateway & Library (`RFC-0001 v0.4`)
+# `dvcr-net` — C# / .NET Zero-Dependency DVCR Gateway & Library (`RFC-0001 Protocol v0.4`)
 
 **Language:** English · [Türkçe](README.tr.md)
 
@@ -113,6 +113,6 @@ dotnet build -c Release runtimes/dvcr-net/dvcr-net.csproj
 # 4/4 shared JSON vectors
 dotnet run --project runtimes/dvcr-net/dvcr-net.csproj -- --test-vectors "$(pwd)/conformance/vectors"
 
-# 10/10 RFC-0001 v0.4 Black-Box Conformance TCK
+# 10/10 RFC-0001 Protocol v0.4 Black-Box Conformance TCK
 node conformance/runner.mjs --runtime dotnet --bin dotnet --arg dist/dvcr-net.dll
 ```

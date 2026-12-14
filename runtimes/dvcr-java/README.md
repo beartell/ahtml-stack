@@ -1,4 +1,4 @@
-# `dvcr-java` — Java 21+ DVCR Gateway & Embedded Library (`RFC-0001 v0.4`)
+# `dvcr-java` — Java 21+ DVCR Gateway & Embedded Library (`RFC-0001 Protocol v0.4`)
 
 **Language:** English · [Türkçe](README.tr.md)
 
@@ -34,7 +34,7 @@ APPROVAL_HMAC_SECRET=replace-with-a-long-random-secret
 **Run and verify:**
 ```bash
 java -jar dvcr-java.jar
-# dvcr-java (RFC-0001 v0.4) listening -> http://127.0.0.1:3000 (auth=header)
+# dvcr-java (RFC-0001 Protocol v0.4) listening -> http://127.0.0.1:3000 (auth=header)
 
 curl http://127.0.0.1:3000/health
 ```
@@ -137,6 +137,6 @@ mkdir -p runtimes/dvcr-java/build/classes
 javac -d runtimes/dvcr-java/build/classes runtimes/dvcr-java/src/main/java/com/beartell/dvcr/*.java
 jar cfe dist/dvcr-java.jar com.beartell.dvcr.DvcrGateway -C runtimes/dvcr-java/build/classes .
 
-# 10/10 RFC-0001 v0.4 Black-Box Conformance TCK
+# 10/10 RFC-0001 Protocol v0.4 Black-Box Conformance TCK
 node conformance/runner.mjs --runtime java --bin java --arg -jar --arg dist/dvcr-java.jar
 ```
