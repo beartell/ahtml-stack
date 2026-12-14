@@ -1815,7 +1815,7 @@ static void *client_thread(void *arg) {
         json_obj_set(h, "ok", json_new_bool(1));
         json_obj_set(h, "runtime", json_new_str("c"));
         json_obj_set(h, "rfc", json_new_str("0001-v0.4"));
-        json_obj_set(h, "version", json_new_str("0.4.0"));
+        json_obj_set(h, "version", json_new_str("0.5.0"));
         JsonVal *procs = json_new_arr();
         DIR *d = opendir(G.cprocs_dir);
         if (d) {

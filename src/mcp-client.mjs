@@ -214,7 +214,7 @@ export async function executeMcpTool(
  */
 export function createReferenceMcpHandler({
   serverName = 'ahtml-reference-mcp',
-  version = '0.4.0',
+  version = '0.5.0',
   tools = [],
   idempotencyStore = null,
   maxIdempotencyCache = 1000

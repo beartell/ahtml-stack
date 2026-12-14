@@ -5,7 +5,8 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 OUT_DIR="${1:-${ROOT_DIR}/dist}"
-BUNDLE_NAME="ahtml-stack-airgap-v0.4.tar.gz"
+PKG_VERSION="$(node -p "require('${ROOT_DIR}/package.json').version" 2>/dev/null || echo '0.5.0')"
+BUNDLE_NAME="ahtml-stack-airgap-v${PKG_VERSION}.tar.gz"
 BUNDLE_PATH="${OUT_DIR}/${BUNDLE_NAME}"
 CHECKSUM_PATH="${BUNDLE_PATH}.sha256"
 

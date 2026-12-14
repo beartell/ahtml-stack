@@ -1,41 +1,39 @@
-# `dvcr-go` — Sıfır Bağımlılıklı Tek Statik Binary DVCR Gateway (`RFC-0001 v0.4`)
+# `dvcr-go` — Zero-Dependency Single-Binary DVCR Gateway (`RFC-0001 v0.4`)
 
-**`0` harici Go modülü** (`go.mod` içinde tek bir `require` yok), `CGO_ENABLED=0` ile **macOS ARM64 (`7.05 MB`)**, **Linux AMD64 (`7.4 MB`)** ve **Windows AMD64 (`7.6 MB`)** için tek dosya çalışan Air-Gap Sidecar Gateway.
+**Language:** English · [Türkçe](README.tr.md)
+
+**`0` external Go modules** (zero `require` entries in `go.mod`), compiled with `CGO_ENABLED=0` into single static air-gap binaries for **macOS ARM64 (`7.05 MB`)**, **Linux AMD64 (`7.4 MB`)**, and **Windows AMD64 (`7.6 MB`)**.
 
 ---
 
-## 1. En Basit Kullanım (Standalone Tek Binary)
+## 1. Quick Start (Standalone Single Binary)
 
-Node.js, JVM veya Python kurulumu gerektirmez. İşletim sisteminize uygun binary'yi indirip çalıştırın:
+No Node.js, JVM, or Python runtime required — drop the binary into any directory with your `.cproc` contracts and `public/` assets:
 
 ```text
-proje/
-├── dvcr-go-linux-amd64        # veya darwin-arm64 / windows-amd64.exe
-├── .env
+project/
+├── dvcr-go-linux-amd64        # or darwin-arm64 / windows-amd64.exe
 ├── cprocs/
-│   └── fatura-analiz.cproc
+│   └── invoice-analysis.cproc
 └── public/
     ├── ahtml.js
     └── index.html
 ```
 
-**`.env` veya ortam değişkenleri:**
+**Run and verify:**
 ```bash
 PORT=3000 \
 LLM_BASE_URL=http://127.0.0.1:9931/v1 \
 LLM_MODEL=ggml-org/gemma-4-E4B-it-GGUF:Q4_0 \
 LLM_DEFER_SCHEMA_ON_TOOLS=1 \
 TOOL_ALLOWED_ORIGINS=http://127.0.0.1:8080 \
-APPROVAL_HMAC_SECRET=uzun-rastgele-gizli-anahtar \
+APPROVAL_HMAC_SECRET=replace-with-a-long-random-secret \
 ./dvcr-go-linux-amd64
-```
 
-Doğrulama:
-```bash
 curl http://127.0.0.1:3000/health
 ```
 
-**Air-Gap OIDC (`RS256`) ile çalıştırma:**
+**Air-Gapped OIDC (`RS256`) mode:**
 ```bash
 AUTH_MODE=oidc \
 OIDC_JWKS_PATH=/etc/dvcr/jwks.json \
@@ -46,19 +44,19 @@ OIDC_AUDIENCE=dvcr-gateway \
 
 ---
 
-## 2. Kurumsal Kubernetes / Legacy ERP / SAP / PHP Yanında Sidecar
+## 2. Enterprise Sidecar for Kubernetes / Legacy ERP / SAP / PHP
 
-`dvcr-go`, elinde 15 yıllık PHP, SAP UI5, Java veya .NET uygulaması olan kurumların önüne **tek binary ters vekil / sidecar** olarak koymak için en hızlı yoldur:
+`dvcr-go` is the fastest way to place a transactional AI security valve in front of legacy Java, SAP UI5, .NET, or PHP portals without touching backend runtimes:
 
 ```yaml
-# Kubernetes Pod Sidecar örneği (mevcut ERP konteynerinin yanında)
+# Kubernetes Pod Sidecar next to an existing ERP container
 containers:
   - name: legacy-erp
     image: registry.local/erp-portal:4.2
     ports: [{ containerPort: 8080 }]
 
   - name: dvcr-sidecar
-    image: scratch   # veya distroless — yalnızca 7.4 MB'lık tek binary!
+    image: scratch   # or distroless — single 7.4 MB static binary
     command: ["/dvcr-go-linux-amd64"]
     env:
       - name: PORT
@@ -73,15 +71,15 @@ containers:
         value: "https://sso.corp.local/certs"
 ```
 
-- Mevcut ERP uygulaması yalnızca arayüze `<script type="module" src="/ahtml.js">` ve `<agent src="/cproc/...">` ekler.
-- Ingress `/cproc/*` trafiğini `dvcr-sidecar:3000` üzerine yönlendirir (`proxy_buffering off`).
-- `dvcr-go`, kullanıcı onayından sonra ERP'nin dahili API'sine `X-Idempotency-Key`, `X-AHTML-Actor` ve `X-AHTML-Approved-By` başlıklarıyla yazar.
+- The existing portal only adds `<script type="module" src="/ahtml.js">` and `<agent src="/cproc/...">`.
+- Ingress forwards `/cproc/*` to `dvcr-sidecar:3000` (`proxy_buffering off`).
+- After HITL approval, `dvcr-go` invokes internal ERP REST/MCP endpoints with `X-Idempotency-Key`, `X-AHTML-Actor`, and `X-AHTML-Approved-By`.
 
 ---
 
-## 3. Kütüphane Olarak Kendi Go Servisinize Gömme
+## 3. Embed as a Go Library
 
-`runtimes/dvcr-go/internal/dvcr` paketini kendi Go projenizde (`pkg/dvcr` olarak) sıfır harici bağımlılıkla doğrudan çağırabilirsiniz:
+Import the zero-dependency `dvcr` core directly inside your Go services:
 
 ```go
 package main
@@ -94,9 +92,9 @@ import (
 )
 
 func main() {
-	// 1. 5 kurallı deterministik DLP redaksiyonu
+	// 1. 5-rule deterministic DLP redaction
 	payload := map[string]any{
-		"soru": "TCKN 10000000146 ve sunucu 10.44.8.19",
+		"prompt": "National ID 10000000146 and OT host 10.44.8.19",
 	}
 	redacted, hits := dvcr.RedactPayload(payload, dvcr.DLPPolicy{
 		Enabled: true,
@@ -104,13 +102,13 @@ func main() {
 	})
 	fmt.Println("Redacted:", redacted, "Hits:", hits)
 
-	// 2. Kanonik JSON + SHA-256 + HMAC-SHA256 HITL onayı
+	// 2. Canonical JSON + SHA-256 + HMAC-SHA256 HITL approval
 	secret := dvcr.ResolveApprovalSecret()
-	args := map[string]any{"id": "104", "status": "Ödendi"}
+	args := map[string]any{"id": "104", "status": "Paid"}
 	ctx := dvcr.ApprovalContext{
 		TxID:      "tx-101",
 		CallID:    "call-1",
-		Tool:      "kayit_guncelle",
+		Tool:      "approve_invoice",
 		ArgsHash:  dvcr.HashArgs(args),
 		Actor:     "op@beartell.com",
 		ExpiresAt: time.Now().Add(5 * time.Minute).UnixMilli(),
@@ -123,12 +121,12 @@ func main() {
 
 ---
 
-## Kaynaktan Derleme & Çapraz Platform Yayın
+## Build & Conformance Test
 
 ```bash
 go -C runtimes/dvcr-go test -v ./...
 bash runtimes/dvcr-go/build-all.sh
 
-# 10/10 Conformance TCK
+# 10/10 RFC-0001 v0.4 Black-Box Conformance TCK
 node conformance/runner.mjs --runtime go --bin dist/dvcr-go-darwin-arm64
 ```

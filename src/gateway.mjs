@@ -368,7 +368,7 @@ export async function createGatewayServer(options = {}) {
   // Sıfır bağımlılıklı referans MCP Streamable HTTP (JSON-RPC 2.0) arka ucu (/internal/mcp)
   const mcpHandler = createReferenceMcpHandler({
     serverName: 'bearhive-industrial-mcp',
-    version: '0.4.0',
+    version: '0.5.0',
     idempotencyStore,
     tools: [
       {
