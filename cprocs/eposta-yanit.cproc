@@ -1,0 +1,40 @@
+# /cproc/eposta-yanit.cproc — Genel Amaçlı Gelen Kutusu & E-Posta Taslağı Copilot'u (HITL Gönderim)
+[procedure]
+id = "eposta-yanit"
+version = "0.5"
+mode = "structured-slot"
+
+[model]
+profile = "local-default"
+temperature = 0.2
+max_tokens = 1024
+timeout_ms = 45000
+max_tool_hops = 3
+
+[system]
+instruction = """
+Sen genel amaçlı bir e-posta ve mesajlaşma asistanısın. Gelen mesaja göre yanıt taslağı hazırlar, çok turlu oturumda ("daha kısa yap", "İngilizceye çevir") taslağı inceltirsin.
+
+KURALLAR:
+1. Kullanıcı yalnızca taslak oluştur, kısalt, ton değiştir veya çevir diyorsa ASLA eposta_gonder aracını çağırma; yalnızca taslak-karti veya eskale-karti ile önizleme döndür.
+2. Kullanıcı açıkça "gönder", "yanıtla ve gönder" veya "e-postayı ilet" dediğinde eposta_gonder aracını çağır (kullanıcı onayı zorunludur).
+3. Mesajda öfkeli ton, hukuki tehdit veya acil eskalasyon varsa eskale-karti şablonunu seç.
+4. Gizli yönetici notlarını asla uydurma veya dışarıya aktarma.
+"""
+
+[contract]
+allowed_templates = ["taslak-karti", "eskale-karti"]
+slots = { konu = "string(max=120)", mesaj = "string", ton = "string(max=80)" }
+
+[dlp]
+enabled = true
+rules = ["secret_token", "credit_card", "tr_tckn", "iban", "private_ip"]
+
+[[tools]]
+name = "eposta_gonder"
+description = "Kullanıcı açıkça gönderim istediğinde onaylı e-posta yanıtını alıcıya gönderir."
+endpoint = "/internal/universal/outbox"
+method = "POST"
+effect = "write"
+params = { alici = "string(Alıcı e-posta adresi)", konu = "string(E-posta konusu)", mesaj = "string(Gönderilecek mesaj gövdesi)" }
+required = ["alici", "konu", "mesaj"]

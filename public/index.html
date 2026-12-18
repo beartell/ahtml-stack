@@ -3,41 +3,117 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>A-HTML RFC-0001 v0.4 — Demo Showcase Kataloğu</title>
+  <title>A-HTML &amp; DVCR v0.5.0 — Demo Showcase Kataloğu</title>
   <link rel="stylesheet" href="/showcase.css">
 </head>
 <body>
   <header class="topbar">
     <a class="brand" href="/">
-      <span>A-HTML Showcase</span>
-      <span class="brand-tag">RFC-0001 v0.4</span>
+      <span>A-HTML &amp; DVCR</span>
+      <span class="brand-tag">v0.5.0 · Protocol v0.4</span>
     </a>
     <nav class="nav-links" aria-label="Demo kataloğu">
       <a href="/" aria-current="page">Katalog</a>
-      <a href="/demos/sap-erp.html">SAP ERP</a>
-      <a href="/demos/siber.html">Cyber Security</a>
+      <a href="/demos/belge.html">Belge</a>
+      <a href="/demos/gelen-kutusu.html">Gelen Kutusu</a>
+      <a href="/demos/kanban.html">Kanban</a>
+      <a href="/demos/akilli-form.html">Akıllı Form</a>
+      <a href="/demos/bilgi-arama.html">Bilgi Arama</a>
       <a href="/demos/fatura.html">Finans</a>
-      <a href="/demos/klinik.html">Sağlık</a>
-      <a href="/demos/devops.html">DevOps</a>
-      <a href="/demos/multimodal.html">Multimodal</a>
-      <a href="/demos/hukuk.html">Hukuk</a>
-      <a href="/demos/eticaret.html">E-Ticaret</a>
-      <a href="/demos/egitim.html">Eğitim</a>
-      <a href="/spec">RFC-0001 v0.4 Spec</a>
+      <a href="/demos/sap-erp.html">SAP ERP</a>
+      <a href="/spec">RFC-0001 Spec</a>
       <a href="/RFC-0001.txt" target="_blank">RFC-0001.txt</a>
-      <a href="/audit" target="_blank">Audit JSON</a>
     </nav>
   </header>
 
   <main>
     <section class="toolbar">
       <div>
-        <h1>Agentic HTML (A-HTML) — Dikey Domain Demo Kataloğu</h1>
+        <h1>A-HTML &amp; DVCR — Genel Amaçlı ve Dikey Demo Kataloğu</h1>
         <p class="subtitle">
-          Tek sıfır-bağımlılıklı D-V-C-R Gateway · Sıfır istemci uygulama JavaScript'i · XSS imkansız <code>&lt;template&gt;</code> slotları · Zorunlu native HITL <code>&lt;dialog&gt;</code>
+          Tablo zorunluluğu yok · Sıfır istemci uygulama JS'i · XSS imkansız <code>&lt;template&gt;</code> slotları · Zorunlu kriptografik HITL <code>&lt;dialog&gt;</code> · Tarayıcısız CLI uyumlu DVCR protokolü
         </p>
       </div>
-      <span class="badge">9 Canlı Dikey Demo · BearHive Ready</span>
+      <span class="badge">5 Genel Desen + CLI · 9 Dikey Demo</span>
+    </section>
+
+    <section class="section-heading">
+      <h2>Genel Amaçlı Desenler (Her Uygulamada Kullanılabilir — Tablosuz)</h2>
+      <span class="pill">0 Tablo · 0 İstemci JS</span>
+    </section>
+
+    <section class="catalog-grid">
+      <a class="demo-card" href="/demos/belge.html">
+        <span class="badge badge-ok">Editör · Notion / Docs</span>
+        <h3>Akıllı Belge &amp; Yazım Editörü</h3>
+        <p>Serbest metin editöründe yazarken 1 sn sonra canlı üslup/DLP önerisi, 5 kurallı hassas veri maskeleme ve HITL onaylı sürüm kaydı.</p>
+        <div class="pill-row">
+          <span class="pill">&lt;textarea&gt;</span>
+          <span class="pill">trigger="idle"</span>
+          <span class="pill">5-kural DLP</span>
+          <span class="pill">HITL kayıt</span>
+        </div>
+      </a>
+
+      <a class="demo-card" href="/demos/gelen-kutusu.html">
+        <span class="badge badge-warn">Mesajlaşma · Gmail / Destek</span>
+        <h3>Gelen Kutusu &amp; E-Posta Copilot</h3>
+        <p>Gelen mesaja çok turlu yanıt taslağı inceltme, gizli yönetici notu izolasyonu ve insan onayı olmadan asla gönderim yapmayan HITL kilidi.</p>
+        <div class="pill-row">
+          <span class="pill">memory="session"</span>
+          <span class="pill">çoklu şablon</span>
+          <span class="pill">HITL gönder</span>
+          <span class="pill">data-agent-ignore</span>
+        </div>
+      </a>
+
+      <a class="demo-card" href="/demos/kanban.html">
+        <span class="badge badge-ok">Proje · Trello / Jira / Linear</span>
+        <h3>Kanban Görev Panosu</h3>
+        <p>3 sütunlu kart panosunda doğal dille görev ekleme veya kolon taşıma, HITL onayı ve F5'siz canlı pano yenileme.</p>
+        <div class="pill-row">
+          <span class="pill">3 sütun kart</span>
+          <span class="pill">read + write</span>
+          <span class="pill">canlı SSR pano</span>
+          <span class="pill">SQLite</span>
+        </div>
+      </a>
+
+      <a class="demo-card" href="/demos/akilli-form.html">
+        <span class="badge badge-purple">Form · Her Türlü Talep/Başvuru</span>
+        <h3>Doğal Dil → Yapılandırılmış Form</h3>
+        <p>Tek cümlelik serbest niyeti şemaya uygun talep kaydına dönüştürme, 1-hop JSON Schema onarımı ve idempotent kayıt.</p>
+        <div class="pill-row">
+          <span class="pill">1-hop onarım</span>
+          <span class="pill">X-Idempotency-Key</span>
+          <span class="pill">HITL onay</span>
+          <span class="pill">0 tablo</span>
+        </div>
+      </a>
+
+      <a class="demo-card" href="/demos/bilgi-arama.html">
+        <span class="badge">Arama · Wiki / Dokümantasyon</span>
+        <h3>Bilgi Bankası &amp; XSS Kalkanlı Arama</h3>
+        <p>Onaysız hızlı salt-okunur arama, kaynak kodlu yanıt ve &lt;img onerror&gt;/&lt;script&gt; saldırısına karşı canlı yapısal XSS kanıtı.</p>
+        <div class="pill-row">
+          <span class="pill">read-only</span>
+          <span class="pill">kaynak referansı</span>
+          <span class="pill">XSS kanıtı</span>
+          <span class="pill">textContent</span>
+        </div>
+      </a>
+
+      <div class="demo-card">
+        <span class="badge badge-purple">Tarayıcısız · Headless DVCR</span>
+        <h3>Terminal CLI İstemcisi (0 HTML)</h3>
+        <p>DVCR'ın tarayıcıya bağlı olmadığını kanıtlayan sıfır bağımlılıklı CLI istemcisi: canlı SSE akışı + terminalde <code>[e/H]</code> HMAC HITL onayı.</p>
+        <pre class="code-sample">node examples/dvcr-cli.mjs kanban-asistan "TSK-102'yi Tamamlandı yap"</pre>
+      </div>
+    </section>
+
+    <section class="section-heading">
+      <h2>Dikey Sektör Demoları (9 Referans Senaryo)</h2>
+      <span class="pill">SAP · SOC · Finans · Sağlık · DevOps · Vision · Hukuk · CRM · Eğitim</span>
     </section>
 
     <section class="catalog-grid">
@@ -153,8 +229,7 @@
     <section class="panel-box">
       <h2>Neden W3C / Web Standardı Adayı?</h2>
       <p class="subtitle">
-        Yukarıdaki 9 farklı sektör demosunun tamamı <strong>tek bir 3.79 KB gzip (12.21 KB ham) <code>ahtml.js</code></strong> dosyasıyla ve <strong>sıfır uygulama JavaScript koduyla</strong> çalışır.
-        Her yeni kullanım senaryosu yalnızca bir <code>cprocs/*.cproc</code> sözleşmesi ve deklaratif HTML şablonları eklenerek devreye alınır.
+        Yukarıdaki <strong>5 genel amaçlı (tablosuz) desen</strong> ve <strong>9 dikey sektör demosunun</strong> tamamı <strong>tek bir 3.79 KB gzip (12.21 KB ham) <code>ahtml.js</code></strong> dosyasıyla ve <strong>sıfır uygulama JavaScript koduyla</strong> çalışır; arkadaki <strong>DVCR</strong> protokolü ise <code>examples/dvcr-cli.mjs</code> örneğinde olduğu gibi tarayıcı olmadan da 8 farklı dilde çalışır.
       </p>
     </section>
   </main>

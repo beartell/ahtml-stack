@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Belge &amp; Yazım Asistanı — A-HTML Genel Amaçlı Desen</title>
+  <link rel="stylesheet" href="/showcase.css">
+
+  <agent id="belge-ajani"
+         src="/cproc/belge-asistan"
+         memory="session"
+         context="#belge-editoru, #kayitli-belgeler"
+         allow-templates="#belge-karti, #uyari-karti">
+    <tool name="belge_kaydet" effect="write" require-approval="#onay-penceresi"></tool>
+  </agent>
+
+  <agent id="canli-ipucu-ajani"
+         src="/cproc/belge-oneri"
+         memory="none"
+         allow-templates="#ipucu-karti">
+  </agent>
+
+  <script type="module" src="/ahtml.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">
+      <span>A-HTML Showcase</span>
+      <span class="brand-tag">Belge Copilot</span>
+    </a>
+    <nav class="nav-links">
+      <a href="/">← Katalog</a>
+      <a href="/demos/belge.html" aria-current="page">Belge</a>
+      <a href="/demos/gelen-kutusu.html">Gelen Kutusu</a>
+      <a href="/demos/kanban.html">Kanban</a>
+      <a href="/demos/akilli-form.html">Akıllı Form</a>
+      <a href="/demos/bilgi-arama.html">Bilgi Arama</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="toolbar">
+      <div>
+        <h1>Akıllı Belge &amp; Yazım Editörü (Tablosuz)</h1>
+        <p class="subtitle"><code>&lt;textarea&gt;</code> bağlamı · Reaktif <code>trigger="idle(1000ms)"</code> · 5 kurallı DLP redaksiyonu · HITL onaylı sürüm kaydı</p>
+      </div>
+      <span class="badge badge-ok">0 Tablo · 0 İstemci JS</span>
+    </section>
+
+    <section class="u-card">
+      <div class="u-card-head">
+        <strong>Canlı Taslak Editörü</strong>
+        <span class="pill">Yazarken 1 sn bekleyin → canlı öneri</span>
+      </div>
+      <textarea id="belge-editoru" rows="6">Yeni sürüm duyurusu: Platformumuz artık daha hızlı çalışıyor.
+Not: Test için buraya TCKN 10000000146 veya iç sunucu 10.44.8.19 yazsanız bile DVCR DLP katmanı LLM'e gitmeden otomatik maskeler.</textarea>
+      <output agent="#canli-ipucu-ajani"
+              for="belge-editoru"
+              trigger="idle(1000ms)"
+              data-placeholder="Editörde değişiklik yapıp 1 saniye beklediğinizde canlı üslup/DLP önerisi burada görünür."></output>
+    </section>
+
+    <form action="agent:#belge-ajani" target="#belge-cikti" swap="replace" stream>
+      <input type="text"
+             name="talimat"
+             placeholder="Örn: Bu metni kurumsal dille sadeleştir | Bu metni 'Lansman v2' başlığıyla kaydet"
+             required>
+      <button type="submit">Çalıştır</button>
+    </form>
+
+    <template id="belge-karti">
+      <article class="card">
+        <h3 slot="baslik"></h3>
+        <p slot="icerik"></p>
+        <small slot="not"></small>
+      </article>
+    </template>
+
+    <template id="uyari-karti">
+      <article class="card card-warn">
+        <h3 slot="baslik"></h3>
+        <p slot="icerik"></p>
+        <small slot="not"></small>
+      </article>
+    </template>
+
+    <template id="ipucu-karti">
+      <article class="card card-ok">
+        <h3 slot="baslik"></h3>
+        <p slot="oneri"></p>
+      </article>
+    </template>
+
+    <output id="belge-cikti" aria-live="polite"></output>
+
+    <section class="section-heading">
+      <h2>Kayıtlı Belge Sürümleri (Canlı SQLite SSR)</h2>
+      <span class="pill">data-agent-ignore korumalı</span>
+    </section>
+    <div id="kayitli-belgeler" class="u-stack">
+      <!--SSR_ROWS_START-->
+      <!--SSR_ROWS_END-->
+    </div>
+  </main>
+
+  <dialog id="onay-penceresi" role="agent-approval">
+    <form method="dialog">
+      <h3>Belge Sürümü Kayıt Onayı (HITL)</h3>
+      <p><strong>Araç:</strong> <code name="tool-name"></code></p>
+      <pre name="tool-args"></pre>
+      <menu>
+        <button value="deny">Reddet</button>
+        <button value="approve">Onayla ve Kaydet</button>
+      </menu>
+    </form>
+  </dialog>
+</body>
+</html>

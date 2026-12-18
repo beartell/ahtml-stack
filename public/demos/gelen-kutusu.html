@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gelen Kutusu &amp; E-Posta Copilot — A-HTML Genel Amaçlı Desen</title>
+  <link rel="stylesheet" href="/showcase.css">
+
+  <agent id="eposta-ajani"
+         src="/cproc/eposta-yanit"
+         memory="session"
+         context="#gelen-mesaj, #gonderilenler"
+         allow-templates="#taslak-karti, #eskale-karti">
+    <tool name="eposta_gonder" effect="write" require-approval="#onay-penceresi"></tool>
+  </agent>
+
+  <script type="module" src="/ahtml.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">
+      <span>A-HTML Showcase</span>
+      <span class="brand-tag">Gelen Kutusu</span>
+    </a>
+    <nav class="nav-links">
+      <a href="/">← Katalog</a>
+      <a href="/demos/belge.html">Belge</a>
+      <a href="/demos/gelen-kutusu.html" aria-current="page">Gelen Kutusu</a>
+      <a href="/demos/kanban.html">Kanban</a>
+      <a href="/demos/akilli-form.html">Akıllı Form</a>
+      <a href="/demos/bilgi-arama.html">Bilgi Arama</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="toolbar">
+      <div>
+        <h1>Gelen Kutusu &amp; E-Posta Yanıt Copilot'u (Tablosuz)</h1>
+        <p class="subtitle">Çok turlu <code>memory="session"</code> taslak inceltme · Çoklu <code>&lt;template&gt;</code> · Yapay zeka insan onayı olmadan asla mesaj gönderemez</p>
+      </div>
+      <span class="badge badge-warn">HITL Gönderim Kilidi</span>
+    </section>
+
+    <article id="gelen-mesaj" class="u-card">
+      <div class="u-card-head">
+        <strong>Konu: Kurumsal deneme lisansının 14 gün uzatılması</strong>
+        <span class="pill">Gelen Mesaj</span>
+      </div>
+      <div class="u-meta">Kimden: can.kaya@ornekfirma.example · Tarih: Bugün 09:40</div>
+      <p>
+        Merhaba, ekibimiz güvenlik incelemesini henüz tamamlamadı. Deneme hesabımızı 14 gün daha uzatabilir misiniz?
+        Ayrıca şirket içi kurulum dokümanını paylaşabilirseniz çok seviniriz.
+      </p>
+      <small class="u-secret" data-agent-ignore>
+        Gizli Yönetici Notu (Ajan Görmez): Bu müşteriye en fazla %15 özel indirim yetkisi tanımlı, teklif aşamasına kadar bahsetme.
+      </small>
+    </article>
+
+    <form action="agent:#eposta-ajani" target="#taslak-alani" swap="append" stream>
+      <input type="text"
+             name="istek"
+             placeholder="Örn: Nazik bir onay taslağı yaz | Daha kısa yap | Onaylıyorum, can.kaya@ornekfirma.example adresine gönder"
+             required>
+      <button type="submit">Çalıştır</button>
+    </form>
+
+    <template id="taslak-karti">
+      <article class="card">
+        <h3 slot="konu"></h3>
+        <p slot="mesaj"></p>
+        <small slot="ton"></small>
+      </article>
+    </template>
+
+    <template id="eskale-karti">
+      <article class="card card-warn">
+        <h3 slot="konu"></h3>
+        <p slot="mesaj"></p>
+        <small slot="ton"></small>
+      </article>
+    </template>
+
+    <output id="taslak-alani" aria-live="polite" data-placeholder="Önce bir yanıt taslağı isteyin, beğendiğinizde 'gönder' diyerek HITL onay penceresini test edin."></output>
+
+    <section class="section-heading">
+      <h2>Gönderilenler Kutusu (Canlı SQLite SSR)</h2>
+      <span class="pill">Yalnızca HITL onaylı gönderimler</span>
+    </section>
+    <div id="gonderilenler" class="u-stack">
+      <!--SSR_ROWS_START-->
+      <!--SSR_ROWS_END-->
+    </div>
+  </main>
+
+  <dialog id="onay-penceresi" role="agent-approval">
+    <form method="dialog">
+      <h3>E-Posta Gönderim Onayı (HMAC HITL)</h3>
+      <p><strong>Araç:</strong> <code name="tool-name"></code></p>
+      <pre name="tool-args"></pre>
+      <menu>
+        <button value="deny">İptal (Gönderme)</button>
+        <button value="approve">Onayla ve Gönder</button>
+      </menu>
+    </form>
+  </dialog>
+</body>
+</html>

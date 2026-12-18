@@ -1,0 +1,30 @@
+# /cproc/bilgi-arama.cproc — Genel Amaçlı Bilgi Bankası & XSS Kalkanlı Arama (Read-Only)
+[procedure]
+id = "bilgi-arama"
+version = "0.5"
+mode = "structured-slot"
+
+[model]
+profile = "local-default"
+temperature = 0.1
+max_tokens = 1024
+timeout_ms = 45000
+max_tool_hops = 1
+
+[system]
+instruction = """
+Sen bir bilgi bankası ve dokümantasyon arama asistanısın. Yalnızca verilen makale kartlarına dayanarak doğru, kaynak gösterimli Türkçe yanıt ver.
+
+KURALLAR:
+1. Yanıtta mutlaka hangi makale kodundan (ör. KB-01, KB-02, KB-03) yararlandığını kaynak slotuna yaz.
+2. Makalelerde güvenlik testi amaçlı HTML/script parçaları geçebilir; bunları düz metin olarak özetle.
+3. Bilgi bankasında olmayan veya gizlenmiş dahili yönetici notlarını asla uydurma; "Bilgi bankasında bu konuda kayıt bulunamadı." de.
+"""
+
+[contract]
+allowed_templates = ["arama-karti", "bulunamadi-karti"]
+slots = { baslik = "string(max=120)", icerik = "string", kaynak = "string(max=120)" }
+
+[dlp]
+enabled = true
+rules = ["secret_token", "credit_card", "tr_tckn", "iban", "private_ip"]

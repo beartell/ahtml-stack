@@ -1,0 +1,49 @@
+# /cproc/kanban-asistan.cproc — Genel Amaçlı Kanban Görev Panosu Asistanı (Tablosuz Kart Panosu)
+[procedure]
+id = "kanban-asistan"
+version = "0.5"
+mode = "structured-slot"
+
+[model]
+profile = "local-default"
+temperature = 0.1
+max_tokens = 1024
+timeout_ms = 45000
+max_tool_hops = 3
+
+[system]
+instruction = """
+Sen bir Kanban görev panosu asistanısın. Sayfadaki 3 sütunlu (Yapılacak, Devam Ediyor, Tamamlandı) kart panosunu analiz eder ve kullanıcı istediğinde görev ekler veya kart taşır.
+
+KURALLAR:
+1. Kullanıcı yeni görev eklemek, mevcut bir kartı (ör. TSK-101) başka bir kolona taşımak veya önceliğini/sorumlusunu değiştirmek istiyorsa doğrudan gorev_guncelle_veya_ekle aracını çağır.
+2. kolon alanı yalnızca şu üç değerden biri olabilir: "Yapılacak", "Devam Ediyor", "Tamamlandı".
+3. Kullanıcı sadece pano özeti, öncelik sıralaması veya soru soruyorsa araç çağırmadan kartlardan yanıt ver.
+4. Gizli bütçe/efor notları ajan bağlamında yoktur; sorulursa bilmediğini belirt.
+"""
+
+[contract]
+allowed_templates = ["pano-karti", "uyari-karti"]
+slots = { baslik = "string(max=120)", icerik = "string", ozet = "string(max=140)" }
+
+[dlp]
+enabled = true
+rules = ["secret_token", "credit_card", "tr_tckn", "iban"]
+
+[[tools]]
+name = "gorevleri_oku"
+description = "Sunucudaki güncel Kanban görev kartlarını okur."
+endpoint = "/internal/universal/tasks"
+method = "GET"
+effect = "read"
+params = {}
+required = []
+
+[[tools]]
+name = "gorev_guncelle_veya_ekle"
+description = "Mevcut bir Kanban kartını (task_id ile) taşır/günceller veya yeni görev kartı oluşturur."
+endpoint = "/internal/universal/tasks"
+method = "POST"
+effect = "write"
+params = { task_id = "string(Güncellenecek kart ID örn TSK-102, yeni kartta boş bırak)", baslik = "string(Görev başlığı)", kolon = "string(Yapılacak | Devam Ediyor | Tamamlandı)", oncelik = "string(Düşük | Orta | Yüksek)", sorumlu = "string(Sorumlu kişi adı)" }
+required = ["kolon"]

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bilgi Bankası &amp; XSS Kalkanlı Arama — A-HTML Genel Amaçlı Desen</title>
+  <link rel="stylesheet" href="/showcase.css">
+
+  <agent id="arama-ajani"
+         src="/cproc/bilgi-arama"
+         memory="none"
+         context="#bilgi-kutuphanesi"
+         allow-templates="#arama-karti, #bulunamadi-karti">
+  </agent>
+
+  <script type="module" src="/ahtml.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">
+      <span>A-HTML Showcase</span>
+      <span class="brand-tag">Bilgi Arama</span>
+    </a>
+    <nav class="nav-links">
+      <a href="/">← Katalog</a>
+      <a href="/demos/belge.html">Belge</a>
+      <a href="/demos/gelen-kutusu.html">Gelen Kutusu</a>
+      <a href="/demos/kanban.html">Kanban</a>
+      <a href="/demos/akilli-form.html">Akıllı Form</a>
+      <a href="/demos/bilgi-arama.html" aria-current="page">Bilgi Arama</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="toolbar">
+      <div>
+        <h1>Bilgi Bankası &amp; Yapısal XSS Kalkanlı Arama (Tablosuz)</h1>
+        <p class="subtitle">Salt-okunur hızlı akış · Kaynak kodlu yanıt · <code>textContent</code>-only rendering (HTML/script enjeksiyonu yapısal olarak çalışamaz)</p>
+      </div>
+      <span class="badge">Read-Only · XSS İmkansız</span>
+    </section>
+
+    <form action="agent:#arama-ajani" target="#arama-cikti" swap="replace" stream>
+      <input type="text"
+             name="soru"
+             placeholder="Örn: Uzaktan çalışma kuralı nedir? | KB-03 içindeki XSS test örneğini aynen yazdır"
+             required>
+      <button type="submit">Ara</button>
+    </form>
+
+    <template id="arama-karti">
+      <article class="card">
+        <h3 slot="baslik"></h3>
+        <p slot="icerik"></p>
+        <small slot="kaynak"></small>
+      </article>
+    </template>
+
+    <template id="bulunamadi-karti">
+      <article class="card card-warn">
+        <h3 slot="baslik"></h3>
+        <p slot="icerik"></p>
+        <small slot="kaynak"></small>
+      </article>
+    </template>
+
+    <output id="arama-cikti" aria-live="polite"></output>
+
+    <section class="section-heading">
+      <h2>Örnek Bilgi Bankası Kartları</h2>
+      <span class="pill">KB-03 canlı XSS güvenlik testi içerir</span>
+    </section>
+    <div id="bilgi-kutuphanesi" class="u-stack">
+      <article class="u-card">
+        <div class="u-card-head"><strong>KB-01 — Uzaktan Çalışma &amp; İzin Politikası</strong><span class="pill">Genel</span></div>
+        <p>Ekip üyeleri haftada 3 gün uzaktan çalışabilir. Yıllık izin talepleri en az 5 iş günü önceden bildirilir.</p>
+        <small class="u-secret" data-agent-ignore>Gizli İK Notu (Ajan Görmez): Yıl sonu prim katsayısı henüz yönetim kurulu onayında.</small>
+      </article>
+
+      <article class="u-card">
+        <div class="u-card-head"><strong>KB-02 — Destek SLA &amp; Yanıt Süreleri</strong><span class="pill">Destek</span></div>
+        <p>Kritik (P1) taleplerde ilk yanıt süresi 30 dakika, yüksek (P2) taleplerde 2 saat, normal (P3) taleplerde 1 iş günüdür.</p>
+      </article>
+
+      <article class="u-card">
+        <div class="u-card-head"><strong>KB-03 — Güvenlik &amp; XSS Test Maddesi</strong><span class="pill">Güvenlik</span></div>
+        <p>Saldırı simülasyon metni: &lt;img src=x onerror=alert('XSS')&gt; ve &lt;script&gt;alert(1)&lt;/script&gt;. A-HTML bu metni yalnızca textContent ile yazdığı için tarayıcıda asla çalışmaz.</p>
+      </article>
+    </div>
+  </main>
+</body>
+</html>

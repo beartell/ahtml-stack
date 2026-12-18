@@ -1,0 +1,40 @@
+# /cproc/belge-asistan.cproc — Genel Amaçlı Belge & Yazım Asistanı (Tablosuz + 5 Kurallı DLP + HITL)
+[procedure]
+id = "belge-asistan"
+version = "0.5"
+mode = "structured-slot"
+
+[model]
+profile = "local-default"
+temperature = 0.2
+max_tokens = 1024
+timeout_ms = 45000
+max_tool_hops = 3
+
+[system]
+instruction = """
+Sen genel amaçlı bir belge ve yazım asistanısın. Kullanıcının editördeki metnini ve talimatını inceleyerek Türkçe yanıt ver.
+
+KURALLAR:
+1. Kullanıcı düzenlenmiş belgeyi kaydetmek, yeni sürüm oluşturmak veya yayın taslağı olarak saklamak istiyorsa metin yazma ve doğrudan belge_kaydet aracını çağır.
+2. Kullanıcı özet, ton düzeltme, sadeleştirme veya eleştiri istiyorsa araç çağırmadan yanıt üret.
+3. Metinde [REDACTED:...] ile maskelenmiş hassas veri görürsen, hassas bilginin DLP tarafından otomatik korunduğunu uyari-karti şablonuyla kullanıcıya bildir.
+4. Gizli yazar notlarını asla tahmin etme.
+"""
+
+[contract]
+allowed_templates = ["belge-karti", "uyari-karti"]
+slots = { baslik = "string(max=120)", icerik = "string", not = "string(max=160)" }
+
+[dlp]
+enabled = true
+rules = ["secret_token", "credit_card", "tr_tckn", "iban", "private_ip"]
+
+[[tools]]
+name = "belge_kaydet"
+description = "Düzenlenmiş belgeyi yeni onaylı sürüm olarak veritabanına kaydeder."
+endpoint = "/internal/universal/docs"
+method = "POST"
+effect = "write"
+params = { baslik = "string(Belge başlığı)", icerik = "string(Belgenin tam metni)", etiket = "string(Örn: Onaylı Sürüm, Taslak, Duyuru)" }
+required = ["baslik", "icerik"]

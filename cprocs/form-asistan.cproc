@@ -1,0 +1,40 @@
+# /cproc/form-asistan.cproc — Genel Amaçlı Doğal Dil -> Yapılandırılmış Talep Formu Copilot'u
+[procedure]
+id = "form-asistan"
+version = "0.5"
+mode = "structured-slot"
+
+[model]
+profile = "local-default"
+temperature = 0.1
+max_tokens = 1024
+timeout_ms = 45000
+max_tool_hops = 3
+
+[system]
+instruction = """
+Sen genel amaçlı bir talep ve form asistanısın. Kullanıcının serbest metinle anlattığı isteği yapılandırılmış alanlara (kategori, oncelik, baslik, detay) dönüştürürsün.
+
+KURALLAR:
+1. Kullanıcı yeni bir talep/kayıt oluşturmak istiyorsa doğrudan talep_olustur aracını çağır.
+2. kategori alanı için en uygun genel kategoriyi seç (IT Destek, İdari İşler, İnsan Kaynakları, Satın Alma, Genel).
+3. oncelik alanı için Düşük, Orta veya Yüksek değerlerinden birini seç.
+4. Kullanıcı sadece mevcut talepleri özetlemek veya bilgi almak istiyorsa araç çağırmadan cevapla.
+"""
+
+[contract]
+allowed_templates = ["talep-karti", "uyari-karti"]
+slots = { baslik = "string(max=120)", icerik = "string", meta = "string(max=140)" }
+
+[dlp]
+enabled = true
+rules = ["secret_token", "credit_card", "tr_tckn", "iban", "private_ip"]
+
+[[tools]]
+name = "talep_olustur"
+description = "Yapılandırılmış yeni bir talep kaydını HITL onayıyla sisteme ekler."
+endpoint = "/internal/universal/requests"
+method = "POST"
+effect = "write"
+params = { kategori = "string(IT Destek | İdari İşler | İnsan Kaynakları | Satın Alma | Genel)", oncelik = "string(Düşük | Orta | Yüksek)", baslik = "string(Kısa talep başlığı)", detay = "string(Ayrıntılı talep açıklaması)" }
+required = ["kategori", "oncelik", "baslik", "detay"]

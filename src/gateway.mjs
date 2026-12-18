@@ -11,6 +11,7 @@ import { executeMcpTool, createReferenceMcpHandler } from './mcp-client.mjs';
 import { createSessionStore } from './session-store.mjs';
 import { createRecordStore } from './record-store.mjs';
 import { createShowcaseStores } from './domain-stores.mjs';
+import { createUniversalStores } from './universal-stores.mjs';
 import { openDatabase, getTableStats, createIdempotencyStore } from './sqlite-db.mjs';
 import { verifyContractOutput, renderInvoiceRowsHtml } from './verify.mjs';
 import { createAuditLogger } from './audit-log.mjs';
@@ -363,6 +364,7 @@ export async function createGatewayServer(options = {}) {
 
   const recordStore = options.recordStore ?? createRecordStore({ db });
   const showcaseStores = options.showcaseStores ?? createShowcaseStores({ db });
+  const universalStores = options.universalStores ?? createUniversalStores({ db });
   const pendingApprovals = new Map();
 
   // Sıfır bağımlılıklı referans MCP Streamable HTTP (JSON-RPC 2.0) arka ucu (/internal/mcp)
@@ -1148,6 +1150,33 @@ export async function createGatewayServer(options = {}) {
       if (req.method === 'POST') return handleIdempotentPost(p => showcaseStores.soc.contain(p));
     }
 
+    // Genel Amaçlı (Tablosuz) Universal Demo API Uç Noktaları
+    if (url.pathname === '/internal/universal/docs') {
+      if (req.method === 'GET') return jsonRes(200, { ok: true, docs: universalStores.docs.list() });
+      if (req.method === 'POST') return handleIdempotentPost(p => universalStores.docs.save(p));
+    }
+
+    if (url.pathname === '/internal/universal/outbox') {
+      if (req.method === 'GET') return jsonRes(200, { ok: true, messages: universalStores.outbox.list() });
+      if (req.method === 'POST') return handleIdempotentPost(p => universalStores.outbox.send(p));
+    }
+
+    if (url.pathname === '/internal/universal/tasks') {
+      if (req.method === 'GET') return jsonRes(200, { ok: true, tasks: universalStores.tasks.list() });
+      if (req.method === 'POST') return handleIdempotentPost(p => universalStores.tasks.upsert(p));
+    }
+
+    if (url.pathname === '/internal/universal/requests') {
+      if (req.method === 'GET') return jsonRes(200, { ok: true, requests: universalStores.requests.list() });
+      if (req.method === 'POST') return handleIdempotentPost(p => universalStores.requests.create(p));
+    }
+
+    if (req.method === 'POST' && url.pathname === '/internal/universal/reset') {
+      universalStores.resetAll();
+      idempotencyStore.clear();
+      return jsonRes(200, { ok: true });
+    }
+
     if (req.method === 'POST' && url.pathname === '/internal/mcp') {
       const rpc = await readJsonBody(req).catch(() => null);
       if (!rpc) {
@@ -1288,7 +1317,11 @@ export async function createGatewayServer(options = {}) {
           'demos/hukuk.html': () => showcaseStores.legal.renderRowsHtml(),
           'demos/eticaret.html': () => showcaseStores.crm.renderRowsHtml(),
           'demos/sap-erp.html': () => showcaseStores.sap.renderRowsHtml(),
-          'demos/siber.html': () => showcaseStores.soc.renderRowsHtml()
+          'demos/siber.html': () => showcaseStores.soc.renderRowsHtml(),
+          'demos/belge.html': () => universalStores.docs.renderCardsHtml(),
+          'demos/gelen-kutusu.html': () => universalStores.outbox.renderCardsHtml(),
+          'demos/kanban.html': () => universalStores.tasks.renderBoardHtml(),
+          'demos/akilli-form.html': () => universalStores.requests.renderCardsHtml()
         };
         if (Object.prototype.hasOwnProperty.call(ssrMap, relPath)) {
           const html = await fs.readFile(safePath, 'utf8');
@@ -1348,6 +1381,7 @@ export async function createGatewayServer(options = {}) {
     sessionStore,
     recordStore,
     showcaseStores,
+    universalStores,
     idempotencyStore,
     auditLog,
     approvalSecret,

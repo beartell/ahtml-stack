@@ -92,6 +92,44 @@ export function openDatabase(dbPath = ':memory:') {
       updated_at TEXT
     );
 
+    CREATE TABLE IF NOT EXISTS universal_docs (
+      id TEXT PRIMARY KEY,
+      baslik TEXT NOT NULL,
+      icerik TEXT NOT NULL,
+      etiket TEXT NOT NULL DEFAULT 'Taslak',
+      gizli TEXT NOT NULL DEFAULT '',
+      updated_at TEXT
+    );
+
+    CREATE TABLE IF NOT EXISTS universal_outbox (
+      id TEXT PRIMARY KEY,
+      alici TEXT NOT NULL,
+      konu TEXT NOT NULL,
+      mesaj TEXT NOT NULL,
+      durum TEXT NOT NULL DEFAULT 'Gönderildi',
+      updated_at TEXT
+    );
+
+    CREATE TABLE IF NOT EXISTS universal_tasks (
+      id TEXT PRIMARY KEY,
+      baslik TEXT NOT NULL,
+      kolon TEXT NOT NULL,
+      oncelik TEXT NOT NULL,
+      sorumlu TEXT NOT NULL DEFAULT 'Ekip',
+      gizli TEXT NOT NULL DEFAULT '',
+      updated_at TEXT
+    );
+
+    CREATE TABLE IF NOT EXISTS universal_requests (
+      id TEXT PRIMARY KEY,
+      kategori TEXT NOT NULL,
+      oncelik TEXT NOT NULL,
+      baslik TEXT NOT NULL,
+      detay TEXT NOT NULL,
+      durum TEXT NOT NULL DEFAULT 'Açıldı',
+      updated_at TEXT
+    );
+
     CREATE TABLE IF NOT EXISTS idempotency_keys (
       key TEXT PRIMARY KEY,
       tool_name TEXT NOT NULL,
@@ -183,6 +221,10 @@ export function getTableStats(db) {
     'crm_orders',
     'sap_orders',
     'soc_incidents',
+    'universal_docs',
+    'universal_outbox',
+    'universal_tasks',
+    'universal_requests',
     'idempotency_keys'
   ];
   const stats = {};

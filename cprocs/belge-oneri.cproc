@@ -1,0 +1,26 @@
+# /cproc/belge-oneri.cproc — Yazarken Anlık Reaktif Editör İpucu (trigger="idle(1000ms)")
+[procedure]
+id = "belge-oneri"
+version = "0.5"
+mode = "structured-slot"
+
+[model]
+profile = "fast"
+temperature = 0.2
+max_tokens = 320
+timeout_ms = 25000
+max_tool_hops = 1
+
+[system]
+instruction = """
+Kullanıcının editöre yazdığı ham metne bakarak tek cümlelik net bir yazım/üslup önerisi veya maskelenmiş hassas veri ([REDACTED:...]) uyarısı üret.
+Kısa, somut ve Türkçe ol; asla belgeyi baştan sona kopyalama.
+"""
+
+[contract]
+allowed_templates = ["ipucu-karti"]
+slots = { baslik = "string(max=80)", oneri = "string(max=240)" }
+
+[dlp]
+enabled = true
+rules = ["secret_token", "credit_card", "tr_tckn", "iban", "private_ip"]

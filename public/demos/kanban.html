@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kanban Görev Panosu — A-HTML Genel Amaçlı Desen</title>
+  <link rel="stylesheet" href="/showcase.css">
+
+  <agent id="kanban-ajani"
+         src="/cproc/kanban-asistan"
+         memory="session"
+         context="#kanban-panosu"
+         allow-templates="#pano-karti, #uyari-karti">
+    <tool name="gorevleri_oku" effect="read"></tool>
+    <tool name="gorev_guncelle_veya_ekle" effect="write" require-approval="#onay-penceresi"></tool>
+  </agent>
+
+  <script type="module" src="/ahtml.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">
+      <span>A-HTML Showcase</span>
+      <span class="brand-tag">Kanban Panosu</span>
+    </a>
+    <nav class="nav-links">
+      <a href="/">← Katalog</a>
+      <a href="/demos/belge.html">Belge</a>
+      <a href="/demos/gelen-kutusu.html">Gelen Kutusu</a>
+      <a href="/demos/kanban.html" aria-current="page">Kanban</a>
+      <a href="/demos/akilli-form.html">Akıllı Form</a>
+      <a href="/demos/bilgi-arama.html">Bilgi Arama</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="toolbar">
+      <div>
+        <h1>Kanban Görev Panosu Copilot'u (Tablosuz)</h1>
+        <p class="subtitle">3 sütunlu kart panosu · Doğal dille kart taşıma &amp; yeni görev ekleme · F5'siz canlı pano yenileme</p>
+      </div>
+      <span class="badge badge-ok">Canlı SQLite Kanban</span>
+    </section>
+
+    <div id="kanban-panosu" class="k-board">
+      <!--SSR_ROWS_START-->
+      <!--SSR_ROWS_END-->
+    </div>
+
+    <form action="agent:#kanban-ajani" target="#kanban-cikti" swap="replace" stream>
+      <input type="text"
+             name="komut"
+             placeholder="Örn: TSK-102'yi Tamamlandı kolonuna taşı | Yapılacaklara yüksek öncelikli görev ekle: Mobil test"
+             required>
+      <button type="submit">Uygula</button>
+    </form>
+
+    <template id="pano-karti">
+      <article class="card">
+        <h3 slot="baslik"></h3>
+        <p slot="icerik"></p>
+        <small slot="ozet"></small>
+      </article>
+    </template>
+
+    <template id="uyari-karti">
+      <article class="card card-warn">
+        <h3 slot="baslik"></h3>
+        <p slot="icerik"></p>
+        <small slot="ozet"></small>
+      </article>
+    </template>
+
+    <output id="kanban-cikti" aria-live="polite"></output>
+  </main>
+
+  <dialog id="onay-penceresi" role="agent-approval">
+    <form method="dialog">
+      <h3>Kanban Pano Değişikliği Onayı (HITL)</h3>
+      <p><strong>Araç:</strong> <code name="tool-name"></code></p>
+      <pre name="tool-args"></pre>
+      <menu>
+        <button value="deny">Reddet</button>
+        <button value="approve">Onayla ve Güncelle</button>
+      </menu>
+    </form>
+  </dialog>
+</body>
+</html>

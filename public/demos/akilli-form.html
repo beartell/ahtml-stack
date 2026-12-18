@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Akıllı Talep &amp; Form Asistanı — A-HTML Genel Amaçlı Desen</title>
+  <link rel="stylesheet" href="/showcase.css">
+
+  <agent id="form-ajani"
+         src="/cproc/form-asistan"
+         memory="none"
+         context="#talep-listesi"
+         allow-templates="#talep-karti, #uyari-karti">
+    <tool name="talep_olustur" effect="write" require-approval="#onay-penceresi"></tool>
+  </agent>
+
+  <script type="module" src="/ahtml.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">
+      <span>A-HTML Showcase</span>
+      <span class="brand-tag">Akıllı Form</span>
+    </a>
+    <nav class="nav-links">
+      <a href="/">← Katalog</a>
+      <a href="/demos/belge.html">Belge</a>
+      <a href="/demos/gelen-kutusu.html">Gelen Kutusu</a>
+      <a href="/demos/kanban.html">Kanban</a>
+      <a href="/demos/akilli-form.html" aria-current="page">Akıllı Form</a>
+      <a href="/demos/bilgi-arama.html">Bilgi Arama</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="toolbar">
+      <div>
+        <h1>Doğal Dil → Yapılandırılmış Talep Formu (Tablosuz)</h1>
+        <p class="subtitle">Serbest metinden otomatik alan ayrıştırma · 1-Hop JSON Schema onarımı · <code>X-Idempotency-Key</code> tekilleştirme</p>
+      </div>
+      <span class="badge badge-purple">Şema + HITL Garantili</span>
+    </section>
+
+    <form class="stacked" action="agent:#form-ajani" target="#form-cikti" swap="replace" stream>
+      <textarea name="istek"
+                rows="3"
+                placeholder="Örn: Yarın saat 14:00'teki müşteri toplantısı için B Blok büyük odaya projeksiyon ve 12 kişilik ikram talep ediyorum, yüksek öncelikli."
+                required></textarea>
+      <button type="submit">Yapılandırılmış Talep Oluştur</button>
+    </form>
+
+    <template id="talep-karti">
+      <article class="card card-ok">
+        <h3 slot="baslik"></h3>
+        <p slot="icerik"></p>
+        <small slot="meta"></small>
+      </article>
+    </template>
+
+    <template id="uyari-karti">
+      <article class="card card-warn">
+        <h3 slot="baslik"></h3>
+        <p slot="icerik"></p>
+        <small slot="meta"></small>
+      </article>
+    </template>
+
+    <output id="form-cikti" aria-live="polite" data-placeholder="Tek cümleyle ihtiyacınızı yazın; DVCR alanları şemaya göre doğrular ve onayınıza sunar."></output>
+
+    <section class="section-heading">
+      <h2>Açılan Talepler (Canlı SQLite SSR)</h2>
+      <span class="pill">F5'siz otomatik güncelleme</span>
+    </section>
+    <div id="talep-listesi" class="u-stack">
+      <!--SSR_ROWS_START-->
+      <!--SSR_ROWS_END-->
+    </div>
+  </main>
+
+  <dialog id="onay-penceresi" role="agent-approval">
+    <form method="dialog">
+      <h3>Talep Kaydı Onayı (HITL)</h3>
+      <p><strong>Araç:</strong> <code name="tool-name"></code></p>
+      <pre name="tool-args"></pre>
+      <menu>
+        <button value="deny">Vazgeç</button>
+        <button value="approve">Onayla ve Kaydet</button>
+      </menu>
+    </form>
+  </dialog>
+</body>
+</html>
