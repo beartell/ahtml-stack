@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "A-HTML & DVCR — Gmail Copilot",
+  "version": "0.5.0",
+  "description": "Zero-dependency A-HTML & DVCR Side Panel for Gmail: 5-rule DLP before LLM, structural XSS impossibility, cryptographic HMAC HITL approval.",
+  "permissions": ["sidePanel", "activeTab", "tabs"],
+  "host_permissions": [
+    "https://mail.google.com/*",
+    "http://127.0.0.1:3000/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "A-HTML & DVCR Gmail Copilot'u Aç"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://mail.google.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

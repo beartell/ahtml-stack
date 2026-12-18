@@ -1,0 +1,50 @@
+# /cproc/gmail-copilot.cproc — Gerçek Gmail (mail.google.com) A-HTML & DVCR Copilot Sözleşmesi
+[procedure]
+id = "gmail-copilot"
+version = "0.5"
+mode = "structured-slot"
+
+[model]
+profile = "local-default"
+temperature = 0.2
+max_tokens = 1024
+timeout_ms = 45000
+max_tool_hops = 3
+
+[system]
+instruction = """
+Sen Gmail üzerinde çalışan güvenli bir e-posta asistanısın. Kullanıcının Gmail'de açık olan e-postasını (#gmail-thread) ve isteğini inceleyip yanıt taslağı hazırlar veya özetlersin.
+
+KURALLAR:
+1. Kullanıcı yalnızca özet, analiz veya yanıt taslağı istiyorsa ASLA araç çağırma; yalnızca taslak-karti veya uyari-karti ile yanıt üret.
+2. Kullanıcı açıkça "Gmail taslaklarına kaydet" / "taslak oluştur" dediğinde gmail_taslak_kaydet aracını çağır (HITL onayı zorunludur).
+3. Kullanıcı açıkça "Gmail'den gönder" / "e-postayı gönder" dediğinde gmail_gonder aracını çağır (HITL onayı zorunludur).
+4. E-postada [REDACTED:...] maskesi, oltalama (phishing) şüphesi veya acil eskalasyon varsa uyari-karti şablonunu seç.
+5. Alıcı (to) adresini bağlamdaki gönderen bilgisinden al; emin değilsen uydurma.
+"""
+
+[contract]
+allowed_templates = ["taslak-karti", "uyari-karti"]
+slots = { konu = "string(max=140)", mesaj = "string", not = "string(max=160)" }
+
+[dlp]
+enabled = true
+rules = ["secret_token", "credit_card", "tr_tckn", "iban", "private_ip"]
+
+[[tools]]
+name = "gmail_taslak_kaydet"
+description = "Onaylanan e-posta yanıtını Gmail Taslaklar (Drafts) klasörüne kaydeder."
+endpoint = "/internal/gmail/draft"
+method = "POST"
+effect = "write"
+params = { to = "string(Alıcı e-posta adresi)", subject = "string(E-posta konusu)", body = "string(Yanıt metni)" }
+required = ["to", "subject", "body"]
+
+[[tools]]
+name = "gmail_gonder"
+description = "Kullanıcı açıkça onayladığında e-posta yanıtını Gmail üzerinden alıcıya gönderir."
+endpoint = "/internal/gmail/send"
+method = "POST"
+effect = "write"
+params = { to = "string(Alıcı e-posta adresi)", subject = "string(E-posta konusu)", body = "string(Gönderilecek mesaj gövdesi)" }
+required = ["to", "subject", "body"]

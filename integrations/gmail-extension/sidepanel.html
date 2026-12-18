@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A-HTML &amp; DVCR — Gmail Copilot</title>
+  <link rel="stylesheet" href="sidepanel.css">
+
+  <agent id="gmail-ajani"
+         src="http://127.0.0.1:3000/cproc/gmail-copilot"
+         memory="session"
+         context="#gmail-thread"
+         allow-templates="#taslak-karti, #uyari-karti">
+    <tool name="gmail_taslak_kaydet" effect="write" require-approval="#onay-penceresi"></tool>
+    <tool name="gmail_gonder" effect="write" require-approval="#onay-penceresi"></tool>
+  </agent>
+
+  <script type="module" src="ahtml.js"></script>
+  <script type="module" src="bridge.js"></script>
+</head>
+<body>
+  <header class="sp-header">
+    <div>
+      <strong>A-HTML &amp; DVCR</strong>
+      <span class="sp-tag">Gmail Copilot</span>
+    </div>
+    <span id="gw-status" class="sp-pill">Gateway...</span>
+  </header>
+
+  <main class="sp-main">
+    <section class="sp-box">
+      <div class="sp-row">
+        <strong>Açık Gmail E-Postası</strong>
+        <button id="btn-read-gmail" type="button" class="btn-secondary">Gmail'den Oku</button>
+      </div>
+      <article id="gmail-thread" class="sp-thread">
+        <div class="sp-meta"><strong>Kimden:</strong> <span id="gm-sender">—</span></div>
+        <div class="sp-meta"><strong>Konu:</strong> <span id="gm-subject">—</span></div>
+        <p id="gm-body" class="sp-body">Gmail'de bir e-posta açıp "Gmail'den Oku" butonuna basın.</p>
+        <small class="sp-secret" data-agent-ignore>Not: Hassas TCKN/IBAN/kart/token verileri LLM'e gitmeden DVCR 5-kural DLP ile maskelenir.</small>
+      </article>
+      <small id="bridge-msg" class="sp-hint"></small>
+    </section>
+
+    <form class="sp-form" action="agent:#gmail-ajani" target="#gmail-cikti" swap="replace" stream>
+      <textarea name="istek"
+                rows="3"
+                placeholder="Örn: Kısa ve nazik bir yanıt taslağı yaz | İngilizceye çevir | Gmail taslaklarına kaydet"
+                required></textarea>
+      <button type="submit">DVCR ile Çalıştır</button>
+    </form>
+
+    <template id="taslak-karti">
+      <article class="sp-card">
+        <h3 slot="konu"></h3>
+        <p slot="mesaj"></p>
+        <small slot="not"></small>
+      </article>
+    </template>
+
+    <template id="uyari-karti">
+      <article class="sp-card sp-card-warn">
+        <h3 slot="konu"></h3>
+        <p slot="mesaj"></p>
+        <small slot="not"></small>
+      </article>
+    </template>
+
+    <output id="gmail-cikti" aria-live="polite" data-placeholder="Yanıt taslağı akış halinde (textContent-only) burada görünür."></output>
+
+    <button id="btn-insert-gmail" type="button" class="btn-secondary full">
+      Üretilen Yanıtı Gmail Yanıt Kutusuna Aktar
+    </button>
+  </main>
+
+  <dialog id="onay-penceresi" role="agent-approval">
+    <form method="dialog">
+      <h3>Gmail Yazma Onayı (HMAC HITL)</h3>
+      <p><strong>Araç:</strong> <code name="tool-name"></code></p>
+      <pre name="tool-args"></pre>
+      <menu>
+        <button value="deny">Reddet</button>
+        <button value="approve">Onayla ve Yürüt</button>
+      </menu>
+    </form>
+  </dialog>
+</body>
+</html>

@@ -12,6 +12,7 @@ import { createSessionStore } from './session-store.mjs';
 import { createRecordStore } from './record-store.mjs';
 import { createShowcaseStores } from './domain-stores.mjs';
 import { createUniversalStores } from './universal-stores.mjs';
+import { createGmailConnector } from './gmail-connector.mjs';
 import { openDatabase, getTableStats, createIdempotencyStore } from './sqlite-db.mjs';
 import { verifyContractOutput, renderInvoiceRowsHtml } from './verify.mjs';
 import { createAuditLogger } from './audit-log.mjs';
@@ -309,6 +310,24 @@ export async function createGatewayServer(options = {}) {
       .map(s => s.trim())
       .filter(Boolean);
 
+  // Tarayıcı eklentisi (ör. Gmail Side Panel) gibi açıkça yetkilendirilmiş istemci kökenleri
+  const trustedClientOrigins =
+    options.trustedClientOrigins ??
+    (process.env.TRUSTED_CLIENT_ORIGINS || '')
+      .split(',')
+      .map(s => s.trim())
+      .filter(Boolean);
+
+  function isTrustedClientOrigin(origin) {
+    if (!origin) return false;
+    for (const rule of trustedClientOrigins) {
+      if (rule === origin) return true;
+      if (rule === 'chrome-extension://*' && origin.startsWith('chrome-extension://')) return true;
+      if (rule === 'moz-extension://*' && origin.startsWith('moz-extension://')) return true;
+    }
+    return false;
+  }
+
   const auditLogPath =
     options.auditLogPath !== undefined
       ? options.auditLogPath
@@ -365,6 +384,12 @@ export async function createGatewayServer(options = {}) {
   const recordStore = options.recordStore ?? createRecordStore({ db });
   const showcaseStores = options.showcaseStores ?? createShowcaseStores({ db });
   const universalStores = options.universalStores ?? createUniversalStores({ db });
+  const gmailConnector =
+    options.gmailConnector ??
+    createGmailConnector({
+      fetchImpl: toolFetchImpl,
+      fallbackOutbox: universalStores.outbox
+    });
   const pendingApprovals = new Map();
 
   // Sıfır bağımlılıklı referans MCP Streamable HTTP (JSON-RPC 2.0) arka ucu (/internal/mcp)
@@ -987,6 +1012,31 @@ export async function createGatewayServer(options = {}) {
   async function handleHttpRequest(req, res) {
     const url = new URL(req.url, `http://${req.headers.host || '127.0.0.1'}`);
 
+    // Açıkça izinli istemci kökenleri (ör. TRUSTED_CLIENT_ORIGINS=chrome-extension://*) için CORS başlıkları
+    const incomingOrigin = req.headers.origin;
+    if (incomingOrigin && isTrustedClientOrigin(incomingOrigin)) {
+      const origWriteHead = res.writeHead.bind(res);
+      res.writeHead = (statusCode, headersOrReason, maybeHeaders) => {
+        const corsHeaders = {
+          'Access-Control-Allow-Origin': incomingOrigin,
+          'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
+          'Access-Control-Allow-Headers': 'Content-Type, Accept, Authorization, X-Forwarded-User',
+          Vary: 'Origin'
+        };
+        if (typeof headersOrReason === 'object' && headersOrReason !== null) {
+          return origWriteHead(statusCode, { ...corsHeaders, ...headersOrReason });
+        }
+        if (typeof maybeHeaders === 'object' && maybeHeaders !== null) {
+          return origWriteHead(statusCode, headersOrReason, { ...corsHeaders, ...maybeHeaders });
+        }
+        return origWriteHead(statusCode, corsHeaders);
+      };
+      if (req.method === 'OPTIONS') {
+        res.writeHead(204).end();
+        return;
+      }
+    }
+
     if (req.method === 'GET' && url.pathname === '/health') {
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' }).end(
         JSON.stringify({
@@ -1177,6 +1227,41 @@ export async function createGatewayServer(options = {}) {
       return jsonRes(200, { ok: true });
     }
 
+    // Gmail REST API v1 / Yerel Önizleme Bağlayıcısı (HITL + X-Idempotency-Key korumalı)
+    if (req.method === 'GET' && url.pathname === '/internal/gmail/status') {
+      return jsonRes(200, {
+        ok: true,
+        mode: gmailConnector.isLiveConfigured() ? 'gmail-api' : 'local-preview'
+      });
+    }
+
+    if (req.method === 'POST' && (url.pathname === '/internal/gmail/draft' || url.pathname === '/internal/gmail/send')) {
+      const { key: idemKey, cached } = getCachedIdempotent(req, url.pathname);
+      if (cached) return jsonRes(cached.status, cached.body);
+      const payload = await readJsonBody(req).catch(() => null);
+      if (!payload) return jsonRes(400, { ok: false, error: 'Geçersiz JSON' });
+      try {
+        const result =
+          url.pathname === '/internal/gmail/draft'
+            ? await gmailConnector.createDraft({
+                to: payload.to || payload.alici,
+                subject: payload.subject || payload.konu,
+                body: payload.body || payload.mesaj,
+                threadId: payload.thread_id || ''
+              })
+            : await gmailConnector.sendMessage({
+                to: payload.to || payload.alici,
+                subject: payload.subject || payload.konu,
+                body: payload.body || payload.mesaj,
+                threadId: payload.thread_id || ''
+              });
+        storeIdempotent(idemKey, result.code, result, url.pathname);
+        return jsonRes(result.code, result);
+      } catch (err) {
+        return jsonRes(400, { ok: false, error: err.message });
+      }
+    }
+
     if (req.method === 'POST' && url.pathname === '/internal/mcp') {
       const rpc = await readJsonBody(req).catch(() => null);
       if (!rpc) {
@@ -1217,11 +1302,11 @@ export async function createGatewayServer(options = {}) {
     if (req.method === 'POST' && url.pathname.startsWith('/cproc/')) {
       const decisionMatch = url.pathname.match(/^\/cproc\/tx\/([^/]+)\/decision$/);
       if (decisionMatch) {
-        // Görev 3: Aynı-köken (Origin) doğrulaması
+        // Görev 3: Aynı-köken (Origin) doğrulaması (+ açıkça izinli eklenti kökenleri)
         const reqOrigin = req.headers.origin;
         if (reqOrigin) {
           const expectedOrigin = req.headers.host ? `http://${req.headers.host}` : boundOrigin;
-          if (reqOrigin !== expectedOrigin && reqOrigin !== boundOrigin) {
+          if (reqOrigin !== expectedOrigin && reqOrigin !== boundOrigin && !isTrustedClientOrigin(reqOrigin)) {
             return jsonRes(403, { ok: false, error: 'cross_origin_decision_forbidden' });
           }
         }
